@@ -256,3 +256,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .christmas-sparkle{top:24px;right:5%;font-size:14px}
   .christmas-seal{display:none}
 }
+
+
+/* Brand and original Avidezuri bottle photography in Christmas hero */
+.christmas-brand-mark{position:absolute;z-index:3;top:28px;left:clamp(22px,5vw,72px);width:clamp(112px,14vw,172px);height:58px;display:flex;align-items:center}
+.christmas-brand-mark img{display:block;width:100%;height:100%;object-fit:contain;object-position:left center}
+.christmas-product-art{position:absolute;z-index:1;right:clamp(24px,6vw,90px);bottom:95px;width:min(35vw,420px);height:390px;display:flex;align-items:flex-end;justify-content:center;gap:0;pointer-events:none}
+.christmas-bottle{width:34%;height:82%;object-fit:contain;filter:drop-shadow(0 20px 22px rgba(0,0,0,.38));}
+.christmas-bottle.bottle-one{transform:rotate(-8deg) translateY(18px);z-index:1}
+.christmas-bottle.bottle-two{height:100%;width:39%;z-index:2}
+.christmas-bottle.bottle-three{transform:rotate(8deg) translateY(18px);z-index:1}
+@media(min-width:1100px){
+ .christmas-copy{max-width:700px}
+ .christmas-product-art{right:4.5%;width:31vw;max-width:390px}
+}
+@media(max-width:900px){
+ .christmas-product-art{right:12px;bottom:82px;width:34vw;height:260px;opacity:.72}
+ .christmas-copy{position:relative;z-index:2}
+}
+@media(max-width:680px){
+ .christmas-brand-mark{top:17px;left:20px;width:112px;height:45px}
+ .christmas-product-art{position:relative;right:auto;bottom:auto;width:82%;height:190px;margin:24px auto -20px;opacity:1}
+ .christmas-bottle{height:82%}
+ .christmas-bottle.bottle-two{height:100%}
+}
