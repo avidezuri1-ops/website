@@ -218,3 +218,65 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .hero-orb{display:none}
 }
+
+
+/* Christmas 2026 seasonal hero and live countdown */
+.christmas-hero{min-height:760px;background:radial-gradient(ellipse at 70% 25%,#61213f 0%,#321326 48%,#1c0b20 100%);padding-top:90px;padding-bottom:100px}
+.christmas-hero .hero-image{opacity:.16;filter:saturate(.9)}
+.christmas-hero:after{background:linear-gradient(90deg,rgba(25,7,20,.92),rgba(43,13,35,.78) 58%,rgba(34,10,31,.42))}
+.christmas-copy{max-width:760px}
+.christmas-copy h1{font-size:clamp(4rem,8vw,7.6rem)}
+.christmas-copy h1 em{color:#f0bd83}
+.christmas-sparkle{position:absolute;top:35px;right:9%;color:#eec58e;font-size:20px;letter-spacing:1.1em;opacity:.8;animation:sparkle-glow 3s ease-in-out infinite alternate}
+@keyframes sparkle-glow{to{opacity:.35;transform:translateY(7px)}}
+.christmas-countdown{width:min(100%,550px);margin:25px 0 18px;padding:15px 20px 13px;border:1px solid rgba(240,189,131,.75);border-radius:12px;background:rgba(23,7,20,.55);box-shadow:0 12px 40px rgba(0,0,0,.18)}
+.christmas-countdown>p{margin:0 0 9px;color:#f0bd83;text-align:center;font-size:9px;font-weight:600;letter-spacing:.24em}
+.countdown-units{display:grid;grid-template-columns:repeat(4,1fr)}
+.countdown-units>div{display:flex;flex-direction:column;align-items:center;gap:2px;border-right:1px solid rgba(255,255,255,.2)}
+.countdown-units>div:last-child{border:0}
+.countdown-units strong{color:#fff0d8;font:400 clamp(25px,4vw,38px)/1 var(--serif);font-variant-numeric:tabular-nums}
+.countdown-units span{color:#e2cdd6;font-size:9px;letter-spacing:.1em}
+.christmas-deals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,650px);margin:18px 0}
+.christmas-deals>div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 10px;border:1px solid rgba(240,189,131,.65);border-radius:8px;background:rgba(28,8,22,.48);text-align:center}
+.christmas-deals span{color:#f0bd83;font-size:8px;font-weight:600;letter-spacing:.16em}
+.christmas-deals strong{color:#fff0d8;font:400 clamp(22px,3vw,30px)/1.2 var(--serif)}
+.christmas-deals small{color:#e4d4df;font-size:9px}
+.christmas-deals b{margin-top:4px;color:#f0bd83;font-size:10px;font-weight:500}
+.christmas-terms{margin:10px 0 0;color:rgba(255,239,225,.65);font-size:9px;letter-spacing:.1em}
+.christmas-seal{border-color:rgba(240,189,131,.65);color:#f0bd83}
+@media(max-width:680px){
+  .christmas-hero{min-height:780px;min-height:auto;padding:85px 20px 115px}
+  .christmas-copy h1{font-size:clamp(3.7rem,15vw,5.4rem)}
+  .christmas-countdown{padding:13px 8px}
+  .countdown-units strong{font-size:27px}
+  .countdown-units span{font-size:8px}
+  .christmas-deals{gap:8px}
+  .christmas-deals>div{padding:11px 6px}
+  .christmas-deals b{font-size:9px}
+  .christmas-sparkle{top:24px;right:5%;font-size:14px}
+  .christmas-seal{display:none}
+}
+
+
+/* Brand and original Avidezuri bottle photography in Christmas hero */
+.christmas-brand-mark{position:absolute;z-index:3;top:28px;left:clamp(22px,5vw,72px);width:clamp(112px,14vw,172px);height:58px;display:flex;align-items:center}
+.christmas-brand-mark img{display:block;width:100%;height:100%;object-fit:contain;object-position:left center}
+.christmas-product-art{position:absolute;z-index:1;right:clamp(24px,6vw,90px);bottom:95px;width:min(35vw,420px);height:390px;display:flex;align-items:flex-end;justify-content:center;gap:0;pointer-events:none}
+.christmas-bottle{width:34%;height:82%;object-fit:contain;filter:drop-shadow(0 20px 22px rgba(0,0,0,.38));}
+.christmas-bottle.bottle-one{transform:rotate(-8deg) translateY(18px);z-index:1}
+.christmas-bottle.bottle-two{height:100%;width:39%;z-index:2}
+.christmas-bottle.bottle-three{transform:rotate(8deg) translateY(18px);z-index:1}
+@media(min-width:1100px){
+ .christmas-copy{max-width:700px}
+ .christmas-product-art{right:4.5%;width:31vw;max-width:390px}
+}
+@media(max-width:900px){
+ .christmas-product-art{right:12px;bottom:82px;width:34vw;height:260px;opacity:.72}
+ .christmas-copy{position:relative;z-index:2}
+}
+@media(max-width:680px){
+ .christmas-brand-mark{top:17px;left:20px;width:112px;height:45px}
+ .christmas-product-art{position:relative;right:auto;bottom:auto;width:82%;height:190px;margin:24px auto -20px;opacity:1}
+ .christmas-bottle{height:82%}
+ .christmas-bottle.bottle-two{height:100%}
+}
