@@ -173,16 +173,19 @@ export default function Storefront() {
         <button className="bag-trigger" type="button" onClick={() => setCartOpen(true)}>YOUR ORDER <span>{itemCount}</span></button>
       </header>
 
-      <section className="plum-hero christmas-hero" id="top">
-        <img className="hero-image" src="https://avidezuri.com/images/hero-banner.jpg" alt="" aria-hidden="true" />
-        <div className="hero-orb orb-one" /><div className="hero-orb orb-two" /><div className="hero-orb orb-three" />
-        <div className="christmas-sparkle" aria-hidden="true">✦　❄　✧　❄　✦</div>
+      <section className="plum-hero christmas-hero" id="top"
+        onMouseMove={(event) => {
+          const bounds = event.currentTarget.getBoundingClientRect();
+          event.currentTarget.style.setProperty("--cursor-x", `${event.clientX - bounds.left}px`);
+          event.currentTarget.style.setProperty("--cursor-y", `${event.clientY - bounds.top}px`);
+        }}>
+        <div className="christmas-atmosphere" aria-hidden="true" />
+        <div className="christmas-snow snow-back" aria-hidden="true" />
+        <div className="christmas-snow snow-front" aria-hidden="true" />
+        <div className="christmas-starfield" aria-hidden="true">✦　✧　❄　✦　❄　✧　✦</div>
+        <div className="christmas-tree-glow tree-left" aria-hidden="true">✧</div>
+        <div className="christmas-tree-glow tree-right" aria-hidden="true">✦</div>
         <div className="christmas-brand-mark"><img src="/white%20logo.png" alt="Avidezuri" /></div>
-        <div className="christmas-product-art" aria-label="Avidezuri original perfume collection">
-          <img className="christmas-bottle bottle-one" src="https://avidezuri.com/images/de-night.png" alt="DE NIGHT perfume bottle" />
-          <img className="christmas-bottle bottle-two" src="https://avidezuri.com/images/de-swim.png" alt="DE SWIM perfume bottle" />
-          <img className="christmas-bottle bottle-three" src="https://avidezuri.com/images/de-black.png" alt="DE BLACK perfume bottle" />
-        </div>
         <div className="hero-copy christmas-copy">
           <p className="eyebrow">AVIDEZURI · THE CHRISTMAS EDIT</p>
           <h1><span>Merry</span><em>Christmas.</em></h1>
