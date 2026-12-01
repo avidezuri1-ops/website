@@ -11,6 +11,7 @@ type PreviewDb = {
 };
 
 const SIZES = new Set([30, 50, 100]);
+const CHRISTMAS_END = new Date("2026-12-25T00:00:00+05:00").getTime();
 const clean = (value: unknown, max: number) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
 
@@ -77,6 +78,7 @@ export async function POST(request: Request) {
   const normalized: Array<{
     product_id: number;
     product_name: string;
+    category: "budget" | "exclusive";
     size_ml: number;
     unit_price_pkr: number;
     quantity: number;
@@ -95,9 +97,9 @@ export async function POST(request: Request) {
       return response({ error: "One or more bag items have invalid details." }, 400);
     }
     const product = await db.prepare(
-      "SELECT p.id, p.name, p.active, pp.price_pkr FROM products p JOIN product_prices pp ON pp.product_id=p.id WHERE p.slug=? AND pp.size_ml=?"
+      "SELECT p.id, p.name, p.category, p.active, pp.price_pkr FROM products p JOIN product_prices pp ON pp.product_id=p.id WHERE p.slug=? AND pp.size_ml=?"
     ).bind(slug, size).first<{
-      id: number; name: string; active: number; price_pkr: number;
+      id: number; name: string; category: "budget" | "exclusive"; active: number; price_pkr: number;
     }>();
     if (!product || product.active !== 1) {
       return response({ error: "A selected fragrance is unavailable. Please refresh the catalogue." }, 409);
@@ -109,11 +111,53 @@ export async function POST(request: Request) {
     normalized.push({
       product_id: Number(product.id),
       product_name: product.name,
+      category: product.category,
       size_ml: size,
       unit_price_pkr: Number(product.price_pkr),
       quantity,
       line_total_pkr: lineTotal,
     });
+  }
+
+  // Bundle offers are calculated and enforced server-side, using the database category and prices.
+  // They expire automatically at midnight Pakistan time on 25 December 2026.
+  const offerActive = Date.now() < CHRISTMAS_END;
+  let offerSavings = 0;
+  if (offerActive) {
+    const groups = new Map<string, { count: number; category: "budget" | "exclusive"; size: number; regularUnit: number; dealPair: number }>();
+    for (const item of normalized) {
+      if (item.size_ml !== 30 && item.size_ml !== 50) continue;
+      const key = `${item.category}-${item.size_ml}`;
+      const group = groups.get(key) ?? {
+        count: 0, category: item.category, size: item.size_ml, regularUnit: item.unit_price_pkr,
+        dealPair: item.size_ml === 30
+          ? (item.category === "budget" ? 2500 : 3000)
+          : (item.category === "budget" ? 3000 : 4500),
+      };
+      group.count += item.quantity;
+      groups.set(key, group);
+    }
+    for (const group of groups.values()) {
+      const pairs = Math.floor(group.count / 2);
+      const regularPair = group.regularUnit * 2;
+      const saving = pairs * (regularPair - group.dealPair);
+      offerSavings += saving;
+      // Allocate the bundle price evenly to each eligible unit, preserving exact order-item totals.
+      let discountedUnitsRemaining = pairs * 2;
+      const discountedUnitPrice = group.dealPair / 2;
+      for (const item of normalized) {
+        if (item.category !== group.category || item.size_ml !== group.size || discountedUnitsRemaining <= 0) continue;
+        const discountedUnits = Math.min(item.quantity, discountedUnitsRemaining);
+        const regularUnits = item.quantity - discountedUnits;
+        item.line_total_pkr = discountedUnits * discountedUnitPrice + regularUnits * item.unit_price_pkr;
+        if (discountedUnits === item.quantity) item.unit_price_pkr = discountedUnitPrice;
+        else if (discountedUnits > 0) {
+          // Split mixed-price quantities into separate order item rows below.
+          item.line_total_pkr = discountedUnits * discountedUnitPrice + regularUnits * item.unit_price_pkr;
+        }
+        discountedUnitsRemaining -= discountedUnits;
+      }
+    }
   }
 
   const zone = await db.prepare(
@@ -171,6 +215,8 @@ export async function POST(request: Request) {
       subtotal_pkr: subtotal,
       delivery_fee_pkr: deliveryFee,
       total_pkr: total,
+      discount_pkr: offerSavings,
+      christmas_offer_applied: offerSavings > 0,
       payment_method: "COD",
       status: "Pending",
       created_at: inserted.created_at,
