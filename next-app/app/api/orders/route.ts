@@ -137,27 +137,29 @@ export async function POST(request: Request) {
       group.count += item.quantity;
       groups.set(key, group);
     }
+    const splitDiscountRows: typeof normalized = [];
     for (const group of groups.values()) {
       const pairs = Math.floor(group.count / 2);
       const regularPair = group.regularUnit * 2;
-      const saving = pairs * (regularPair - group.dealPair);
-      offerSavings += saving;
-      // Allocate the bundle price evenly to each eligible unit, preserving exact order-item totals.
+      offerSavings += pairs * (regularPair - group.dealPair);
       let discountedUnitsRemaining = pairs * 2;
       const discountedUnitPrice = group.dealPair / 2;
       for (const item of normalized) {
         if (item.category !== group.category || item.size_ml !== group.size || discountedUnitsRemaining <= 0) continue;
         const discountedUnits = Math.min(item.quantity, discountedUnitsRemaining);
         const regularUnits = item.quantity - discountedUnits;
-        item.line_total_pkr = discountedUnits * discountedUnitPrice + regularUnits * item.unit_price_pkr;
-        if (discountedUnits === item.quantity) item.unit_price_pkr = discountedUnitPrice;
-        else if (discountedUnits > 0) {
-          // Split mixed-price quantities into separate order item rows below.
-          item.line_total_pkr = discountedUnits * discountedUnitPrice + regularUnits * item.unit_price_pkr;
+        if (discountedUnits === item.quantity) {
+          item.unit_price_pkr = discountedUnitPrice;
+          item.line_total_pkr = discountedUnits * discountedUnitPrice;
+        } else if (discountedUnits > 0) {
+          splitDiscountRows.push({ ...item, unit_price_pkr: discountedUnitPrice, quantity: discountedUnits, line_total_pkr: discountedUnits * discountedUnitPrice });
+          item.quantity = regularUnits;
+          item.line_total_pkr = regularUnits * item.unit_price_pkr;
         }
         discountedUnitsRemaining -= discountedUnits;
       }
     }
+    normalized.push(...splitDiscountRows);
   }
 
   const zone = await db.prepare(
