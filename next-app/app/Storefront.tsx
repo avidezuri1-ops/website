@@ -81,7 +81,25 @@ export default function Storefront() {
     return matchesCategory && product.name.toLowerCase().includes(search.trim().toLowerCase());
   }), [category, search]);
   const itemCount = cart.reduce((sum, line) => sum + line.quantity, 0);
-  const subtotal = cart.reduce((sum, line) => sum + line.product.prices[line.sizeIndex] * line.quantity, 0);
+  const christmasOfferActive = !christmasTime.expired && Date.now() < new Date("2026-12-25T00:00:00+05:00").getTime();
+  const regularSubtotal = cart.reduce((sum, line) => sum + line.product.prices[line.sizeIndex] * line.quantity, 0);
+  const bundleGroups = new Map<string, { category: Product["category"]; size: number; count: number; pairPrice: number; regularPairPrice: number }>();
+  for (const line of cart) {
+    const size = sizes[line.sizeIndex];
+    if (size !== 30 && size !== 50) continue;
+    const key = `${line.product.category}-${size}`;
+    const current = bundleGroups.get(key) ?? {
+      category: line.product.category, size, count: 0,
+      pairPrice: size === 30 ? (line.product.category === "budget" ? 2500 : 3000) : (line.product.category === "budget" ? 3000 : 4500),
+      regularPairPrice: line.product.prices[line.sizeIndex] * 2,
+    };
+    current.count += line.quantity;
+    bundleGroups.set(key, current);
+  }
+  const offerSavings = christmasOfferActive
+    ? [...bundleGroups.values()].reduce((sum, group) => sum + Math.floor(group.count / 2) * (group.regularPairPrice - group.pairPrice), 0)
+    : 0;
+  const subtotal = regularSubtotal - offerSavings;
   const deliveryFee = deliveryAreas.find((entry) => entry.area === checkout.area)?.fee ?? 0;
   const orderTotal = subtotal + deliveryFee;
 
@@ -173,16 +191,19 @@ export default function Storefront() {
         <button className="bag-trigger" type="button" onClick={() => setCartOpen(true)}>YOUR ORDER <span>{itemCount}</span></button>
       </header>
 
-      <section className="plum-hero christmas-hero" id="top">
-        <img className="hero-image" src="https://avidezuri.com/images/hero-banner.jpg" alt="" aria-hidden="true" />
-        <div className="hero-orb orb-one" /><div className="hero-orb orb-two" /><div className="hero-orb orb-three" />
-        <div className="christmas-sparkle" aria-hidden="true">✦　❄　✧　❄　✦</div>
+      <section className="plum-hero christmas-hero" id="top"
+        onMouseMove={(event) => {
+          const bounds = event.currentTarget.getBoundingClientRect();
+          event.currentTarget.style.setProperty("--cursor-x", `${event.clientX - bounds.left}px`);
+          event.currentTarget.style.setProperty("--cursor-y", `${event.clientY - bounds.top}px`);
+        }}>
+        <div className="christmas-atmosphere" aria-hidden="true" />
+        <div className="christmas-snow snow-back" aria-hidden="true" />
+        <div className="christmas-snow snow-front" aria-hidden="true" />
+        <div className="christmas-starfield" aria-hidden="true">✦　✧　❄　✦　❄　✧　✦</div>
+        <div className="christmas-tree-glow tree-left" aria-hidden="true">✧</div>
+        <div className="christmas-tree-glow tree-right" aria-hidden="true">✦</div>
         <div className="christmas-brand-mark"><img src="/white%20logo.png" alt="Avidezuri" /></div>
-        <div className="christmas-product-art" aria-label="Avidezuri original perfume collection">
-          <img className="christmas-bottle bottle-one" src="https://avidezuri.com/images/de-night.png" alt="DE NIGHT perfume bottle" />
-          <img className="christmas-bottle bottle-two" src="https://avidezuri.com/images/de-swim.png" alt="DE SWIM perfume bottle" />
-          <img className="christmas-bottle bottle-three" src="https://avidezuri.com/images/de-black.png" alt="DE BLACK perfume bottle" />
-        </div>
         <div className="hero-copy christmas-copy">
           <p className="eyebrow">AVIDEZURI · THE CHRISTMAS EDIT</p>
           <h1><span>Merry</span><em>Christmas.</em></h1>
@@ -196,10 +217,11 @@ export default function Storefront() {
               <div><strong>{String(christmasTime.seconds).padStart(2, "0")}</strong><span>Seconds</span></div>
             </div>
           </div>
-          <div className="christmas-deals">
+          {!christmasTime.expired && <div className="christmas-deals">
             <div><span>30ML · ANY 2</span><strong>Rs 2,500</strong><small>Budget friendly</small><b>Exclusive pair · Rs 3,000</b></div>
             <div><span>50ML · ANY 2</span><strong>Rs 3,000</strong><small>Budget friendly</small><b>Exclusive pair · Rs 4,500</b></div>
-          </div>
+          </div>}
+          {christmasTime.expired && <p className="christmas-terms">The Christmas bundle offers have ended. Regular prices now apply.</p>}
           <div className="hero-actions"><a className="button-light" href="#collection">SHOP CHRISTMAS DEALS</a><a className="button-outline" href="https://wa.me/923181230098" target="_blank" rel="noreferrer">MESSAGE US ↗</a></div>
           <p className="christmas-terms">Christmas offers · Limited time · While stocks last</p>
         </div>
@@ -249,6 +271,7 @@ export default function Storefront() {
           {orderResult ? <div className="order-success"><p className="eyebrow">ORDER SAVED</p><h3>Your preview order is confirmed.</h3><strong>{orderResult.order_number}</strong><p>Total: {money(orderResult.total_pkr)} · Cash on delivery</p><small>This test order is saved in the isolated preview database only. It has not been sent to the live store or WhatsApp.</small><button type="button" className="submit-order" onClick={() => { setOrderResult(null); setCartOpen(false); }}>CONTINUE SHOPPING ↗</button></div> :
           !cart.length ? <div className="drawer-empty"><p>Your order is waiting for a signature scent.</p><button type="button" onClick={() => { setCartOpen(false); document.getElementById("collection")?.scrollIntoView({ behavior: "smooth" }); }}>EXPLORE THE COLLECTION ↗</button></div> :
           <><div className="drawer-lines">{cart.map((line) => <div className="drawer-line" key={line.product.slug + line.sizeIndex}><img src={`https://avidezuri.com/images/${line.product.slug}.png`} alt={line.product.name} /><div className="drawer-line-info"><b>{line.product.name}</b><span>{sizes[line.sizeIndex]} ml · {money(line.product.prices[line.sizeIndex])}</span><div className="quantity-buttons"><button type="button" onClick={() => changeQuantity(line.product.slug, line.sizeIndex, -1)} aria-label="Decrease quantity">−</button><span>{line.quantity}</span><button type="button" onClick={() => changeQuantity(line.product.slug, line.sizeIndex, 1)} aria-label="Increase quantity">+</button></div></div><strong>{money(line.product.prices[line.sizeIndex] * line.quantity)}</strong></div>)}</div>
+          {christmasOfferActive ? <p className="preview-note">Christmas bundle savings are applied automatically to every eligible pair (same size and collection).</p> : <p className="preview-note">Christmas bundle offers have ended. Regular prices apply.</p>}
           <div className="delivery-form"><p className="eyebrow">DELIVERY DETAILS</p>
             <label>Full name<input value={checkout.customer_name} onChange={(event) => setCheckout((current) => ({ ...current, customer_name: event.target.value }))} maxLength={100} autoComplete="name" placeholder="Your full name" /></label>
             <label>Contact number<input value={checkout.phone} onChange={(event) => setCheckout((current) => ({ ...current, phone: event.target.value }))} maxLength={30} inputMode="tel" autoComplete="tel" placeholder="03XX XXXXXXX" /></label>
@@ -256,7 +279,7 @@ export default function Storefront() {
             <label>Complete delivery address<textarea value={checkout.address} onChange={(event) => setCheckout((current) => ({ ...current, address: event.target.value }))} maxLength={500} rows={3} autoComplete="street-address" placeholder="House / flat, street, block and nearby landmark" /></label>
             <label>Order notes <span className="optional">OPTIONAL</span><textarea value={checkout.notes} onChange={(event) => setCheckout((current) => ({ ...current, notes: event.target.value }))} maxLength={500} rows={2} placeholder="Any delivery instructions?" /></label>
           </div>
-          <div className="drawer-totals"><div><span>Subtotal</span><strong>{money(subtotal)}</strong></div><div><span>Delivery {checkout.area ? `· ${checkout.area}` : ""}</span><strong>{checkout.area ? money(deliveryFee) : "Select area"}</strong></div><div className="grand-total"><span>Total · Cash on delivery</span><strong>{money(orderTotal)}</strong></div></div>
+          <div className="drawer-totals"><div><span>Regular subtotal</span><strong>{money(regularSubtotal)}</strong></div>{christmasOfferActive && offerSavings > 0 && <div className="offer-saving"><span>Christmas bundle discount</span><strong>−{money(offerSavings)}</strong></div>}<div><span>Subtotal after offers</span><strong>{money(subtotal)}</strong></div><div><span>Delivery {checkout.area ? `· ${checkout.area}` : ""}</span><strong>{checkout.area ? money(deliveryFee) : "Select area"}</strong></div><div className="grand-total"><span>Total · Cash on delivery</span><strong>{money(orderTotal)}</strong></div></div>
           {checkoutError && <p className="form-error" role="alert">{checkoutError}</p>}<button type="button" className="submit-order" onClick={submitOrder} disabled={submitting}>{submitting ? "SAVING YOUR ORDER…" : "PLACE TEST ORDER ↗"}</button>
           <p className="preview-note">Preview checkout only · Orders are saved to the isolated test database.</p></>}
         </aside>
