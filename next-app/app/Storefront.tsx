@@ -151,13 +151,14 @@ export default function Storefront() {
       const previewOnly = data.preview_only === true;
       const itemLines = Array.isArray(data.items) ? data.items.map((item: { product_name?: string; size_ml?: number; quantity?: number; line_total_pkr?: number }) =>
         `• ${item.product_name || "Fragrance"} ${item.size_ml || ""}ml × ${item.quantity || 1} — ${money(Number(item.line_total_pkr || 0))}`
-      ).join("\\n") : cart.map((line) => `• ${line.product.name} ${sizes[line.sizeIndex]}ml × ${line.quantity}`).join("\\n");
+      ).join("\n") : cart.map((line) => `• ${line.product.name} ${sizes[line.sizeIndex]}ml × ${line.quantity}`).join("\n");
       const whatsappMessage = [
         "Hello Avidezuri! I have placed an order on your website.",
         `Order: ${data.order.order_number}`,
         itemLines,
-        `Subtotal: ${money(Number(data.order.subtotal_pkr ?? subtotal))}`,
-        Number(data.order.discount_pkr ?? offerSavings) > 0 ? `Christmas bundle savings: ${money(Number(data.order.discount_pkr ?? offerSavings))}` : "",
+        `Regular subtotal: ${money(Number(data.order.regular_subtotal_pkr ?? regularSubtotal))}`,
+        Number(data.order.discount_pkr ?? offerSavings) > 0 ? `Christmas bundle savings: -${money(Number(data.order.discount_pkr ?? offerSavings))}` : "",
+        `Subtotal after offers: ${money(Number(data.order.subtotal_pkr ?? subtotal))}`,
         `Delivery: ${money(Number(data.order.delivery_fee_pkr ?? deliveryFee))}`,
         `Total: ${money(Number(data.order.total_pkr))}`,
         `Name: ${checkout.customer_name}`,
@@ -166,7 +167,7 @@ export default function Storefront() {
         `Address: ${checkout.address}`,
         checkout.notes ? `Notes: ${checkout.notes}` : "",
         "Payment: Cash on delivery",
-      ].filter(Boolean).join("\\n");
+      ].filter(Boolean).join("\n");
       const whatsappUrl = previewOnly ? null : `https://wa.me/923181230098?text=${encodeURIComponent(whatsappMessage)}`;
       setOrderResult({ order_number: data.order.order_number, total_pkr: data.order.total_pkr, preview_only: previewOnly, whatsapp_url: whatsappUrl });
       setCart([]);
