@@ -55,7 +55,7 @@ export default function Storefront() {
   const [cartOpen, setCartOpen] = useState(false);
   const [checkout, setCheckout] = useState({ customer_name: "", phone: "", area: "", address: "", notes: "" });
   const [submitting, setSubmitting] = useState(false);
-  const [orderResult, setOrderResult] = useState<{ order_number: string; total_pkr: number } | null>(null);
+  const [orderResult, setOrderResult] = useState<{ order_number: string; total_pkr: number; preview_only: boolean; whatsapp_url: string | null } | null>(null);
   const [checkoutError, setCheckoutError] = useState("");
   const [christmasTime, setChristmasTime] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0, expired: false });
 
@@ -148,7 +148,27 @@ export default function Storefront() {
       if (!response.ok || !data?.ok || !data?.order?.order_number) {
         throw new Error(data?.error || "We could not save your preview order. Please try again.");
       }
-      setOrderResult({ order_number: data.order.order_number, total_pkr: data.order.total_pkr });
+      const previewOnly = data.preview_only === true;
+      const itemLines = Array.isArray(data.items) ? data.items.map((item: { product_name?: string; size_ml?: number; quantity?: number; line_total_pkr?: number }) =>
+        `• ${item.product_name || "Fragrance"} ${item.size_ml || ""}ml × ${item.quantity || 1} — ${money(Number(item.line_total_pkr || 0))}`
+      ).join("\\n") : cart.map((line) => `• ${line.product.name} ${sizes[line.sizeIndex]}ml × ${line.quantity}`).join("\\n");
+      const whatsappMessage = [
+        "Hello Avidezuri! I have placed an order on your website.",
+        `Order: ${data.order.order_number}`,
+        itemLines,
+        `Subtotal: ${money(Number(data.order.subtotal_pkr ?? subtotal))}`,
+        Number(data.order.discount_pkr ?? offerSavings) > 0 ? `Christmas bundle savings: ${money(Number(data.order.discount_pkr ?? offerSavings))}` : "",
+        `Delivery: ${money(Number(data.order.delivery_fee_pkr ?? deliveryFee))}`,
+        `Total: ${money(Number(data.order.total_pkr))}`,
+        `Name: ${checkout.customer_name}`,
+        `Phone: ${checkout.phone}`,
+        `Area: ${checkout.area}`,
+        `Address: ${checkout.address}`,
+        checkout.notes ? `Notes: ${checkout.notes}` : "",
+        "Payment: Cash on delivery",
+      ].filter(Boolean).join("\\n");
+      const whatsappUrl = previewOnly ? null : `https://wa.me/923181230098?text=${encodeURIComponent(whatsappMessage)}`;
+      setOrderResult({ order_number: data.order.order_number, total_pkr: data.order.total_pkr, preview_only: previewOnly, whatsapp_url: whatsappUrl });
       setCart([]);
       setCheckout({ customer_name: "", phone: "", area: "", address: "", notes: "" });
     } catch (error) {
@@ -268,7 +288,7 @@ export default function Storefront() {
       {cartOpen && <div className="drawer-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setCartOpen(false); }}>
         <aside className="order-drawer" role="dialog" aria-modal="true" aria-label="Your order">
           <div className="drawer-heading"><div><p className="eyebrow">YOUR SELECTION</p><h2>Your order <em>({itemCount})</em></h2></div><button type="button" onClick={() => setCartOpen(false)} aria-label="Close order">×</button></div>
-          {orderResult ? <div className="order-success"><p className="eyebrow">ORDER SAVED</p><h3>Your preview order is confirmed.</h3><strong>{orderResult.order_number}</strong><p>Total: {money(orderResult.total_pkr)} · Cash on delivery</p><small>This test order is saved in the isolated preview database only. It has not been sent to the live store or WhatsApp.</small><button type="button" className="submit-order" onClick={() => { setOrderResult(null); setCartOpen(false); }}>CONTINUE SHOPPING ↗</button></div> :
+          {orderResult ? <div className="order-success"><p className="eyebrow">{orderResult.preview_only ? "PREVIEW ORDER SAVED" : "ORDER SAVED"}</p><h3>{orderResult.preview_only ? "Your preview order has been recorded." : "Thank you. Your order has been saved."}</h3><strong>{orderResult.order_number}</strong><p>Total: {money(orderResult.total_pkr)} · Cash on delivery</p>{orderResult.preview_only ? <small>This test order is saved in the isolated preview database only. It has not been sent to the live store or WhatsApp.</small> : <><small>Your order is saved. Continue to WhatsApp to share the order summary with Avidezuri.</small><a className="submit-order" href={orderResult.whatsapp_url || "https://wa.me/923181230098"} target="_blank" rel="noreferrer">CONTINUE TO WHATSAPP ↗</a></>}<button type="button" className="submit-order" onClick={() => { setOrderResult(null); setCartOpen(false); }}>CONTINUE SHOPPING ↗</button></div> :
           !cart.length ? <div className="drawer-empty"><p>Your order is waiting for a signature scent.</p><button type="button" onClick={() => { setCartOpen(false); document.getElementById("collection")?.scrollIntoView({ behavior: "smooth" }); }}>EXPLORE THE COLLECTION ↗</button></div> :
           <><div className="drawer-lines">{cart.map((line) => <div className="drawer-line" key={line.product.slug + line.sizeIndex}><img src={`https://avidezuri.com/images/${line.product.slug}.png`} alt={line.product.name} /><div className="drawer-line-info"><b>{line.product.name}</b><span>{sizes[line.sizeIndex]} ml · {money(line.product.prices[line.sizeIndex])}</span><div className="quantity-buttons"><button type="button" onClick={() => changeQuantity(line.product.slug, line.sizeIndex, -1)} aria-label="Decrease quantity">−</button><span>{line.quantity}</span><button type="button" onClick={() => changeQuantity(line.product.slug, line.sizeIndex, 1)} aria-label="Increase quantity">+</button></div></div><strong>{money(line.product.prices[line.sizeIndex] * line.quantity)}</strong></div>)}</div>
           {christmasOfferActive ? <p className="preview-note">Christmas bundle savings are applied automatically to every eligible pair (same size and collection).</p> : <p className="preview-note">Christmas bundle offers have ended. Regular prices apply.</p>}
@@ -280,7 +300,7 @@ export default function Storefront() {
             <label>Order notes <span className="optional">OPTIONAL</span><textarea value={checkout.notes} onChange={(event) => setCheckout((current) => ({ ...current, notes: event.target.value }))} maxLength={500} rows={2} placeholder="Any delivery instructions?" /></label>
           </div>
           <div className="drawer-totals"><div><span>Regular subtotal</span><strong>{money(regularSubtotal)}</strong></div>{christmasOfferActive && offerSavings > 0 && <div className="offer-saving"><span>Christmas bundle discount</span><strong>−{money(offerSavings)}</strong></div>}<div><span>Subtotal after offers</span><strong>{money(subtotal)}</strong></div><div><span>Delivery {checkout.area ? `· ${checkout.area}` : ""}</span><strong>{checkout.area ? money(deliveryFee) : "Select area"}</strong></div><div className="grand-total"><span>Total · Cash on delivery</span><strong>{money(orderTotal)}</strong></div></div>
-          {checkoutError && <p className="form-error" role="alert">{checkoutError}</p>}<button type="button" className="submit-order" onClick={submitOrder} disabled={submitting}>{submitting ? "SAVING YOUR ORDER…" : "PLACE TEST ORDER ↗"}</button>
+          {checkoutError && <p className="form-error" role="alert">{checkoutError}</p>}<button type="button" className="submit-order" onClick={submitOrder} disabled={submitting}>{submitting ? "SAVING YOUR ORDER…" : "PLACE ORDER ↗"}</button>
           <p className="preview-note">Preview checkout only · Orders are saved to the isolated test database.</p></>}
         </aside>
       </div>}
