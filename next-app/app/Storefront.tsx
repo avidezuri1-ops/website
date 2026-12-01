@@ -207,6 +207,7 @@ export default function Storefront() {
           <a href="#arrivals">New arrivals</a>
           <a href="#collection" onClick={() => setCategory("all")}>Collection</a>
           <a href="#how-to-order">How to order</a>
+          <a href="/track-order.html">Track order</a>
         </nav>
         <button className="bag-trigger" type="button" onClick={() => setCartOpen(true)}>YOUR ORDER <span>{itemCount}</span></button>
       </header>
