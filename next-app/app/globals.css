@@ -321,3 +321,105 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 
 .offer-saving{color:#24734c!important}.offer-saving strong{color:#24734c!important}
+
+
+/* Christmas countdown and offer layout repair */
+.christmas-countdown{
+  width:min(100%,600px);
+  margin:28px 0 14px;
+  padding:20px 22px 22px;
+  border:1px solid rgba(232,190,137,.62);
+  border-radius:3px;
+  background:rgba(16,5,16,.58);
+  box-shadow:0 16px 50px rgba(0,0,0,.24);
+}
+.christmas-countdown>p{
+  margin:0 0 16px;
+  color:#f0c58f;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.15em;
+}
+.countdown-units{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+}
+.countdown-units>div{
+  min-width:0;
+  min-height:76px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  padding:10px 6px;
+  border:1px solid rgba(232,190,137,.34);
+  background:rgba(255,255,255,.045);
+  text-align:center;
+}
+.countdown-units strong{
+  display:block;
+  color:#fff1dc;
+  font:400 clamp(1.65rem,3vw,2.35rem)/1 var(--serif);
+  font-variant-numeric:tabular-nums;
+}
+.countdown-units span{
+  display:block;
+  color:#e8c9aa;
+  font-size:9px;
+  line-height:1.2;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+}
+.christmas-deals{
+  width:min(100%,600px);
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:12px 0 18px;
+}
+.christmas-deals>div{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:7px;
+  padding:14px 15px;
+  border:1px solid rgba(232,190,137,.48);
+  border-radius:3px;
+  background:rgba(20,7,18,.5);
+  backdrop-filter:blur(8px);
+}
+.christmas-deals span{
+  color:#f0c58f;
+  font-size:9px;
+  letter-spacing:.12em;
+}
+.christmas-deals strong{
+  color:#fff1dc;
+  font:400 1.35rem/1.1 var(--serif);
+}
+.christmas-deals small{
+  color:#ead9e4;
+  font-size:10px;
+  line-height:1.4;
+}
+.christmas-deals b{
+  color:#f0c58f;
+  font-size:10px;
+  line-height:1.45;
+}
+@media(max-width:680px){
+  .christmas-countdown{margin:24px 0 12px;padding:16px 12px}
+  .countdown-units{gap:6px}
+  .countdown-units>div{min-height:68px;padding:8px 3px}
+  .countdown-units strong{font-size:1.65rem}
+  .countdown-units span{font-size:7px;letter-spacing:.08em}
+  .christmas-deals{grid-template-columns:1fr;gap:8px;margin-bottom:16px}
+  .christmas-deals>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 12px;padding:11px 13px}
+  .christmas-deals span{grid-column:1/-1}
+  .christmas-deals strong{grid-column:1}
+  .christmas-deals small{grid-column:1}
+  .christmas-deals b{grid-column:2;grid-row:2/4;text-align:right}
+}
