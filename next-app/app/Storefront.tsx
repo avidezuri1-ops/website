@@ -217,10 +217,11 @@ export default function Storefront() {
               <div><strong>{String(christmasTime.seconds).padStart(2, "0")}</strong><span>Seconds</span></div>
             </div>
           </div>
-          <div className="christmas-deals">
+          {!christmasTime.expired && <div className="christmas-deals">
             <div><span>30ML · ANY 2</span><strong>Rs 2,500</strong><small>Budget friendly</small><b>Exclusive pair · Rs 3,000</b></div>
             <div><span>50ML · ANY 2</span><strong>Rs 3,000</strong><small>Budget friendly</small><b>Exclusive pair · Rs 4,500</b></div>
-          </div>
+          </div>}
+          {christmasTime.expired && <p className="christmas-terms">The Christmas bundle offers have ended. Regular prices now apply.</p>}
           <div className="hero-actions"><a className="button-light" href="#collection">SHOP CHRISTMAS DEALS</a><a className="button-outline" href="https://wa.me/923181230098" target="_blank" rel="noreferrer">MESSAGE US ↗</a></div>
           <p className="christmas-terms">Christmas offers · Limited time · While stocks last</p>
         </div>
