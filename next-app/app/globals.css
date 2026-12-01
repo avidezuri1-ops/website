@@ -220,63 +220,102 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 
 
-/* Christmas 2026 seasonal hero and live countdown */
-.christmas-hero{min-height:760px;background:radial-gradient(ellipse at 70% 25%,#61213f 0%,#321326 48%,#1c0b20 100%);padding-top:90px;padding-bottom:100px}
-.christmas-hero .hero-image{opacity:.16;filter:saturate(.9)}
-.christmas-hero:after{background:linear-gradient(90deg,rgba(25,7,20,.92),rgba(43,13,35,.78) 58%,rgba(34,10,31,.42))}
-.christmas-copy{max-width:760px}
-.christmas-copy h1{font-size:clamp(4rem,8vw,7.6rem)}
-.christmas-copy h1 em{color:#f0bd83}
-.christmas-sparkle{position:absolute;top:35px;right:9%;color:#eec58e;font-size:20px;letter-spacing:1.1em;opacity:.8;animation:sparkle-glow 3s ease-in-out infinite alternate}
-@keyframes sparkle-glow{to{opacity:.35;transform:translateY(7px)}}
-.christmas-countdown{width:min(100%,550px);margin:25px 0 18px;padding:15px 20px 13px;border:1px solid rgba(240,189,131,.75);border-radius:12px;background:rgba(23,7,20,.55);box-shadow:0 12px 40px rgba(0,0,0,.18)}
-.christmas-countdown>p{margin:0 0 9px;color:#f0bd83;text-align:center;font-size:9px;font-weight:600;letter-spacing:.24em}
-.countdown-units{display:grid;grid-template-columns:repeat(4,1fr)}
-.countdown-units>div{display:flex;flex-direction:column;align-items:center;gap:2px;border-right:1px solid rgba(255,255,255,.2)}
-.countdown-units>div:last-child{border:0}
-.countdown-units strong{color:#fff0d8;font:400 clamp(25px,4vw,38px)/1 var(--serif);font-variant-numeric:tabular-nums}
-.countdown-units span{color:#e2cdd6;font-size:9px;letter-spacing:.1em}
-.christmas-deals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,650px);margin:18px 0}
-.christmas-deals>div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 10px;border:1px solid rgba(240,189,131,.65);border-radius:8px;background:rgba(28,8,22,.48);text-align:center}
-.christmas-deals span{color:#f0bd83;font-size:8px;font-weight:600;letter-spacing:.16em}
-.christmas-deals strong{color:#fff0d8;font:400 clamp(22px,3vw,30px)/1.2 var(--serif)}
-.christmas-deals small{color:#e4d4df;font-size:9px}
-.christmas-deals b{margin-top:4px;color:#f0bd83;font-size:10px;font-weight:500}
-.christmas-terms{margin:10px 0 0;color:rgba(255,239,225,.65);font-size:9px;letter-spacing:.1em}
-.christmas-seal{border-color:rgba(240,189,131,.65);color:#f0bd83}
-@media(max-width:680px){
-  .christmas-hero{min-height:780px;min-height:auto;padding:85px 20px 115px}
-  .christmas-copy h1{font-size:clamp(3.7rem,15vw,5.4rem)}
-  .christmas-countdown{padding:13px 8px}
-  .countdown-units strong{font-size:27px}
-  .countdown-units span{font-size:8px}
-  .christmas-deals{gap:8px}
-  .christmas-deals>div{padding:11px 6px}
-  .christmas-deals b{font-size:9px}
-  .christmas-sparkle{top:24px;right:5%;font-size:14px}
-  .christmas-seal{display:none}
+
+
+/* Elegant bottle-free Christmas hero: snowfall, warm lights and cursor glow */
+.christmas-hero{
+  --cursor-x:50%;
+  --cursor-y:42%;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  min-height:790px;
+  padding-top:105px;
+  padding-bottom:105px;
+  background:
+    radial-gradient(ellipse at 78% 18%,rgba(164,103,75,.28),transparent 34%),
+    radial-gradient(ellipse at 12% 88%,rgba(116,40,75,.35),transparent 38%),
+    linear-gradient(128deg,#160b19 0%,#321326 48%,#1d0c20 100%);
 }
-
-
-/* Brand and original Avidezuri bottle photography in Christmas hero */
-.christmas-brand-mark{position:absolute;z-index:3;top:28px;left:clamp(22px,5vw,72px);width:clamp(112px,14vw,172px);height:58px;display:flex;align-items:center}
+.christmas-hero .hero-image,.christmas-hero .christmas-product-art{display:none!important}
+.christmas-hero:before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(270px circle at var(--cursor-x) var(--cursor-y),rgba(255,220,167,.22),rgba(211,155,112,.07) 38%,transparent 72%);
+  transition:background .08s linear;
+}
+.christmas-hero:after{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(20,7,20,.28),transparent 48%,rgba(20,7,20,.18));
+}
+.christmas-atmosphere{
+  position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.8;
+  background:
+    radial-gradient(circle at 15% 26%,rgba(255,205,137,.72) 0 1px,transparent 3px),
+    radial-gradient(circle at 82% 32%,rgba(255,225,177,.7) 0 1px,transparent 3px),
+    radial-gradient(circle at 68% 78%,rgba(255,205,137,.5) 0 1px,transparent 3px),
+    radial-gradient(ellipse at 50% 110%,rgba(170,89,112,.18),transparent 60%);
+  animation:christmas-lights 6s ease-in-out infinite alternate;
+}
+@keyframes christmas-lights{from{opacity:.42;filter:blur(0)}to{opacity:.95;filter:blur(1.5px)}}
+.christmas-snow{
+  position:absolute;inset:-18% 0 0;z-index:1;pointer-events:none;
+  background-repeat:repeat;
+  will-change:background-position;
+}
+.snow-back{
+  opacity:.38;
+  background-image:radial-gradient(2px 2px at 24px 38px,rgba(255,246,231,.9) 50%,transparent 100%),radial-gradient(1.5px 1.5px at 118px 142px,rgba(255,246,231,.8) 50%,transparent 100%),radial-gradient(2px 2px at 208px 88px,rgba(255,246,231,.75) 50%,transparent 100%);
+  background-size:260px 220px;
+  animation:snow-drift 24s linear infinite;
+}
+.snow-front{
+  opacity:.62;
+  background-image:radial-gradient(3px 3px at 48px 62px,rgba(255,248,238,.95) 50%,transparent 100%),radial-gradient(2px 2px at 154px 172px,rgba(255,248,238,.85) 50%,transparent 100%),radial-gradient(2.5px 2.5px at 238px 112px,rgba(255,248,238,.9) 50%,transparent 100%);
+  background-size:310px 270px;
+  animation:snow-drift 16s linear infinite;
+}
+@keyframes snow-drift{to{background-position:80px 540px}}
+.christmas-starfield{
+  position:absolute;top:7%;right:8%;z-index:2;color:#f1c994;
+  font-size:clamp(14px,2vw,23px);letter-spacing:.75em;opacity:.8;
+  animation:star-twinkle 4s ease-in-out infinite alternate;
+}
+@keyframes star-twinkle{from{opacity:.35;transform:translateY(0)}to{opacity:.95;transform:translateY(8px)}}
+.christmas-tree-glow{
+  position:absolute;z-index:1;bottom:8%;color:rgba(236,190,133,.22);
+  font:400 clamp(180px,30vw,390px)/1 var(--serif);
+  text-shadow:0 0 55px rgba(235,182,121,.2);
+  pointer-events:none;animation:tree-breathe 5s ease-in-out infinite alternate;
+}
+.tree-left{left:-2%;transform:rotate(-12deg)}
+.tree-right{right:3%;bottom:15%;font-size:clamp(120px,21vw,270px);animation-delay:-2s}
+@keyframes tree-breathe{to{opacity:.55;filter:blur(2px)}}
+.christmas-brand-mark{
+  position:absolute;z-index:4;top:28px;left:clamp(22px,5vw,72px);
+  width:clamp(112px,14vw,172px);height:58px;display:flex;align-items:center;
+}
 .christmas-brand-mark img{display:block;width:100%;height:100%;object-fit:contain;object-position:left center}
-.christmas-product-art{position:absolute;z-index:1;right:clamp(24px,6vw,90px);bottom:95px;width:min(35vw,420px);height:390px;display:flex;align-items:flex-end;justify-content:center;gap:0;pointer-events:none}
-.christmas-bottle{width:34%;height:82%;object-fit:contain;filter:drop-shadow(0 20px 22px rgba(0,0,0,.38));}
-.christmas-bottle.bottle-one{transform:rotate(-8deg) translateY(18px);z-index:1}
-.christmas-bottle.bottle-two{height:100%;width:39%;z-index:2}
-.christmas-bottle.bottle-three{transform:rotate(8deg) translateY(18px);z-index:1}
-@media(min-width:1100px){
- .christmas-copy{max-width:700px}
- .christmas-product-art{right:4.5%;width:31vw;max-width:390px}
-}
-@media(max-width:900px){
- .christmas-product-art{right:12px;bottom:82px;width:34vw;height:260px;opacity:.72}
- .christmas-copy{position:relative;z-index:2}
-}
+.christmas-copy{position:relative;z-index:3;max-width:760px}
+.christmas-copy h1{font-size:clamp(4.2rem,9vw,8rem)}
+.christmas-copy h1 em{color:#f0c58f}
+.christmas-copy .eyebrow{color:#edc18d}
+.christmas-countdown{border-color:rgba(232,190,137,.62);background:rgba(16,5,16,.48);box-shadow:0 16px 50px rgba(0,0,0,.24)}
+.christmas-countdown>p,.christmas-deals span,.christmas-deals b{color:#f0c58f}
+.countdown-units strong,.christmas-deals strong{color:#fff1dc}
+.christmas-deals>div{border-color:rgba(232,190,137,.48);background:rgba(20,7,18,.42);backdrop-filter:blur(8px)}
+.christmas-sparkle{display:none}
+.christmas-seal{border-color:rgba(232,190,137,.58);color:#f0c58f;z-index:3}
+.christmas-hero .hero-bottom-note{z-index:3}
 @media(max-width:680px){
+ .christmas-hero{min-height:780px;padding:100px 20px 120px}
+ .christmas-copy h1{font-size:clamp(3.65rem,15vw,5.3rem)}
  .christmas-brand-mark{top:17px;left:20px;width:112px;height:45px}
- .christmas-product-art{position:relative;right:auto;bottom:auto;width:82%;height:190px;margin:24px auto -20px;opacity:1}
- .christmas-bottle{height:82%}
- .christmas-bottle.bottle-two{height:100%}
+ .christmas-starfield{top:6%;right:4%;font-size:13px;letter-spacing:.35em}
+ .christmas-tree-glow{font-size:180px;bottom:5%}
+ .tree-right{font-size:120px;right:-3%}
+ .christmas-seal{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .christmas-snow,.christmas-atmosphere,.christmas-starfield,.christmas-tree-glow{animation:none!important}
+ .christmas-hero:before{transition:none}
 }
