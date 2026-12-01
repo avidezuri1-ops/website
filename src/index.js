@@ -210,14 +210,66 @@ async function createOrder(request, env) {
     const quantity = Number(item.quantity);
     if (!slug || !SIZES.has(size) || !Number.isInteger(quantity) || quantity < 1 || quantity > 20) return fail("One or more order items are invalid.");
     const row = await env.DB.prepare(
-      "SELECT p.id, p.name, p.active, pp.price_pkr FROM products p JOIN product_prices pp ON pp.product_id=p.id WHERE p.slug=? AND pp.size_ml=?"
+      "SELECT p.id, p.name, p.category, p.active, pp.price_pkr FROM products p JOIN product_prices pp ON pp.product_id=p.id WHERE p.slug=? AND pp.size_ml=?"
     ).bind(slug, size).first();
     if (!row || row.active !== 1) return fail("A selected perfume is unavailable. Please refresh the catalogue.", 409);
-    normalized.push({ product_id: row.id, product_name: row.name, size_ml: size, unit_price_pkr: row.price_pkr, quantity, line_total_pkr: row.price_pkr * quantity });
+    normalized.push({ product_id: row.id, product_name: row.name, category: row.category, size_ml: size, unit_price_pkr: Number(row.price_pkr), quantity, line_total_pkr: Number(row.price_pkr) * quantity });
   }
+  // Apply Christmas bundle pricing on the server using authoritative D1 categories and prices.
+  // Offers expire at midnight Pakistan time on 25 December 2026.
+  const regularSubtotal = normalized.reduce((sum, item) => sum + item.line_total_pkr, 0);
+  const christmasEnd = new Date("2026-12-25T00:00:00+05:00").getTime();
+  let discountPkr = 0;
+  if (Date.now() < christmasEnd) {
+    const groups = new Map();
+    for (const item of normalized) {
+      if ((item.size_ml !== 30 && item.size_ml !== 50) ||
+          (item.category !== "budget" && item.category !== "exclusive")) continue;
+      const key = item.category + "-" + item.size_ml;
+      const group = groups.get(key) || {
+        category: item.category,
+        size_ml: item.size_ml,
+        count: 0,
+        regular_unit_pkr: item.unit_price_pkr,
+        deal_pair_pkr: item.size_ml === 30
+          ? (item.category === "budget" ? 2500 : 3000)
+          : (item.category === "budget" ? 3000 : 4500)
+      };
+      group.count += item.quantity;
+      groups.set(key, group);
+    }
+    const discountedRows = [];
+    for (const group of groups.values()) {
+      const pairs = Math.floor(group.count / 2);
+      if (!pairs) continue;
+      discountPkr += pairs * (group.regular_unit_pkr * 2 - group.deal_pair_pkr);
+      let discountedUnitsRemaining = pairs * 2;
+      const discountedUnitPrice = group.deal_pair_pkr / 2;
+      for (const item of normalized) {
+        if (item.category !== group.category || item.size_ml !== group.size_ml || discountedUnitsRemaining <= 0) continue;
+        const discountedUnits = Math.min(item.quantity, discountedUnitsRemaining);
+        const regularUnits = item.quantity - discountedUnits;
+        if (discountedUnits === item.quantity) {
+          item.unit_price_pkr = discountedUnitPrice;
+          item.line_total_pkr = discountedUnits * discountedUnitPrice;
+        } else if (discountedUnits > 0) {
+          discountedRows.push({
+            ...item,
+            unit_price_pkr: discountedUnitPrice,
+            quantity: discountedUnits,
+            line_total_pkr: discountedUnits * discountedUnitPrice
+          });
+          item.quantity = regularUnits;
+          item.line_total_pkr = regularUnits * item.unit_price_pkr;
+        }
+        discountedUnitsRemaining -= discountedUnits;
+      }
+    }
+    normalized.push(...discountedRows);
+  }
+  const subtotal = normalized.reduce((sum, item) => sum + item.line_total_pkr, 0);
   const zone = await env.DB.prepare("SELECT fee_pkr FROM delivery_zones WHERE city=? AND area=? AND active=1").bind(city, area).first();
   if (!zone) return fail("The selected delivery area is unavailable. Please contact Avidezuri.", 422);
-  const subtotal = normalized.reduce((sum, item) => sum + item.line_total_pkr, 0);
   const total = subtotal + zone.fee_pkr;
   if (!Number.isSafeInteger(total) || total > 10000000) return fail("Order total is outside the allowed range.");
   let number;
@@ -235,7 +287,7 @@ async function createOrder(request, env) {
     ).bind(inserted.id, item.product_id, item.product_name, item.size_ml, item.unit_price_pkr, item.quantity, item.line_total_pkr));
     statements.push(env.DB.prepare("INSERT INTO order_status_history (order_id,old_status,new_status,changed_by) VALUES (?,NULL,'Pending','checkout')").bind(inserted.id));
     await env.DB.batch(statements);
-    return json({ ok: true, order: { order_number: inserted.order_number, subtotal_pkr: subtotal, delivery_fee_pkr: zone.fee_pkr, total_pkr: total, payment_method: "COD", created_at: inserted.created_at }, items: normalized });
+    return json({ ok: true, order: { order_number: inserted.order_number, regular_subtotal_pkr: regularSubtotal, discount_pkr: discountPkr, subtotal_pkr: subtotal, delivery_fee_pkr: zone.fee_pkr, total_pkr: total, christmas_offer_applied: discountPkr > 0, payment_method: "COD", created_at: inserted.created_at }, items: normalized });
   } catch (error) {
     // If line-item/history insertion fails after the order row is created,
     // remove the incomplete order so the customer is not left with a partial record.
