@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type Product = {
   name: string;
@@ -57,6 +57,24 @@ export default function Storefront() {
   const [submitting, setSubmitting] = useState(false);
   const [orderResult, setOrderResult] = useState<{ order_number: string; total_pkr: number } | null>(null);
   const [checkoutError, setCheckoutError] = useState("");
+  const [christmasTime, setChristmasTime] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0, expired: false });
+
+  useEffect(() => {
+    const christmas = new Date("2026-12-25T00:00:00+05:00").getTime();
+    const updateCountdown = () => {
+      const remaining = Math.max(0, christmas - Date.now());
+      setChristmasTime({
+        days: Math.floor(remaining / 86400000),
+        hours: Math.floor((remaining % 86400000) / 3600000),
+        minutes: Math.floor((remaining % 3600000) / 60000),
+        seconds: Math.floor((remaining % 60000) / 1000),
+        expired: remaining === 0,
+      });
+    };
+    updateCountdown();
+    const timer = window.setInterval(updateCountdown, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const visibleProducts = useMemo(() => products.filter((product) => {
     const matchesCategory = category === "all" || product.category === category;
@@ -155,17 +173,32 @@ export default function Storefront() {
         <button className="bag-trigger" type="button" onClick={() => setCartOpen(true)}>YOUR ORDER <span>{itemCount}</span></button>
       </header>
 
-      <section className="plum-hero" id="top">
+      <section className="plum-hero christmas-hero" id="top">
         <img className="hero-image" src="https://avidezuri.com/images/hero-banner.jpg" alt="" aria-hidden="true" />
         <div className="hero-orb orb-one" /><div className="hero-orb orb-two" /><div className="hero-orb orb-three" />
-        <div className="hero-copy">
-          <p className="eyebrow">AVIDEZURI · EXtrait DE PARFUM</p>
-          <h1><span>Scent that stays</span><em>long after you’ve left.</em></h1>
-          <p className="hero-description">A fragrance for every version of you. Discover your signature in 30ml, 50ml and 100ml.</p>
-          <div className="hero-actions"><a className="button-light" href="#collection">SHOP THE COLLECTION</a><a className="button-outline" href="https://wa.me/923181230098" target="_blank" rel="noreferrer">MESSAGE US ↗</a></div>
+        <div className="christmas-sparkle" aria-hidden="true">✦　❄　✧　❄　✦</div>
+        <div className="hero-copy christmas-copy">
+          <p className="eyebrow">AVIDEZURI · THE CHRISTMAS EDIT</p>
+          <h1><span>Merry</span><em>Christmas.</em></h1>
+          <p className="hero-description">Make the season unforgettable. Share your favourite fragrances with someone special — or keep both for yourself.</p>
+          <div className="christmas-countdown" aria-label={christmasTime.expired ? "Christmas has arrived" : `Countdown to Christmas: ${christmasTime.days} days, ${christmasTime.hours} hours, ${christmasTime.minutes} minutes and ${christmasTime.seconds} seconds`}>
+            <p>{christmasTime.expired ? "CHRISTMAS IS HERE" : "CHRISTMAS COUNTDOWN"}</p>
+            <div className="countdown-units">
+              <div><strong>{String(christmasTime.days).padStart(2, "0")}</strong><span>Days</span></div>
+              <div><strong>{String(christmasTime.hours).padStart(2, "0")}</strong><span>Hours</span></div>
+              <div><strong>{String(christmasTime.minutes).padStart(2, "0")}</strong><span>Minutes</span></div>
+              <div><strong>{String(christmasTime.seconds).padStart(2, "0")}</strong><span>Seconds</span></div>
+            </div>
+          </div>
+          <div className="christmas-deals">
+            <div><span>30ML · ANY 2</span><strong>Rs 2,500</strong><small>Budget friendly</small><b>Exclusive pair · Rs 3,000</b></div>
+            <div><span>50ML · ANY 2</span><strong>Rs 3,000</strong><small>Budget friendly</small><b>Exclusive pair · Rs 4,500</b></div>
+          </div>
+          <div className="hero-actions"><a className="button-light" href="#collection">SHOP CHRISTMAS DEALS</a><a className="button-outline" href="https://wa.me/923181230098" target="_blank" rel="noreferrer">MESSAGE US ↗</a></div>
+          <p className="christmas-terms">Christmas offers · Limited time · While stocks last</p>
         </div>
-        <div className="hero-seal" aria-hidden="true"><span>THE ART OF FRAGRANCE</span><b>✦</b><span>KARACHI · PAKISTAN</span></div>
-        <div className="hero-bottom-note"><span>01 / 03</span><span>FIND YOUR SIGNATURE SCENT</span></div>
+        <div className="hero-seal christmas-seal" aria-hidden="true"><span>SPREAD THE</span><b>✦</b><span>FRAGRANCE</span></div>
+        <div className="hero-bottom-note"><span>AVIDEZURI · CHRISTMAS 2026</span><span>GIFT A LITTLE LUXURY</span></div>
       </section>
 
       <div className="marquee" aria-hidden="true"><div>{[...products, ...products].map((product, i) => <span key={i}>{product.name}<b>✦</b></span>)}</div></div>
