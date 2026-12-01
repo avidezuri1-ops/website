@@ -38,6 +38,15 @@ export async function POST(request: Request) {
     }
   }
 
+  const context = getCloudflareContext() as unknown as { env: { DB?: PreviewDb; LEGACY_API?: LegacyService; LIVE_CHECKOUT_ENABLED?: string } };
+  if (context.env.LEGACY_API) {
+    if (context.env.LIVE_CHECKOUT_ENABLED !== "true") {
+      return response({ error: "Live checkout is temporarily disabled while the new storefront is being prepared." }, 503);
+    }
+    const backendRequest = new Request("https://avidezuri.com/api/orders", request);
+    return context.env.LEGACY_API.fetch(backendRequest);
+  }
+
   let raw: string;
   try {
     raw = await request.text();
@@ -72,14 +81,6 @@ export async function POST(request: Request) {
     return response({ error: "Your bag must contain between 1 and 30 item lines." }, 400);
   }
 
-  const context = getCloudflareContext() as unknown as { env: { DB?: PreviewDb; LEGACY_API?: LegacyService; LIVE_CHECKOUT_ENABLED?: string } };
-  if (context.env.LEGACY_API) {
-    if (context.env.LIVE_CHECKOUT_ENABLED !== "true") {
-      return response({ error: "Live checkout is temporarily disabled while the new storefront is being prepared." }, 503);
-    }
-    const backendRequest = new Request("https://avidezuri.com/api/orders", request);
-    return context.env.LEGACY_API.fetch(backendRequest);
-  }
   const db = context.env.DB;
   if (!db) return response({ error: "The isolated preview order database is not configured." }, 503);
 
