@@ -303,7 +303,7 @@ export default function Storefront() {
           </div>
           <div className="drawer-totals"><div><span>Regular subtotal</span><strong>{money(regularSubtotal)}</strong></div>{christmasOfferActive && offerSavings > 0 && <div className="offer-saving"><span>Christmas bundle discount</span><strong>−{money(offerSavings)}</strong></div>}<div><span>Subtotal after offers</span><strong>{money(subtotal)}</strong></div><div><span>Delivery {checkout.area ? `· ${checkout.area}` : ""}</span><strong>{checkout.area ? money(deliveryFee) : "Select area"}</strong></div><div className="grand-total"><span>Total · Cash on delivery</span><strong>{money(orderTotal)}</strong></div></div>
           {checkoutError && <p className="form-error" role="alert">{checkoutError}</p>}<button type="button" className="submit-order" onClick={submitOrder} disabled={submitting}>{submitting ? "SAVING YOUR ORDER…" : "PLACE ORDER ↗"}</button>
-          <p className="preview-note">Preview checkout only · Orders are saved to the isolated test database.</p></>}
+          <p className="preview-note">Your order is securely recorded. Cash on delivery is available across Karachi.</p></>}
         </aside>
       </div>}
     </main>

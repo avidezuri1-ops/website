@@ -43,7 +43,16 @@ export async function POST(request: Request) {
     if (context.env.LIVE_CHECKOUT_ENABLED !== "true") {
       return response({ error: "Live checkout is temporarily disabled while the new storefront is being prepared." }, 503);
     }
-    const backendRequest = new Request("https://avidezuri.com/api/orders", request);
+    const backendHeaders = new Headers(request.headers);
+    // The service binding targets the existing live API. Forward the canonical storefront origin
+    // so its origin allow-list validates this same-site proxy request correctly.
+    backendHeaders.set("origin", "https://avidezuri.com");
+    const backendRequest = new Request("https://avidezuri.com/api/orders", {
+      method: request.method,
+      headers: backendHeaders,
+      body: request.body,
+      redirect: "manual",
+    });
     return context.env.LEGACY_API.fetch(backendRequest);
   }
 
