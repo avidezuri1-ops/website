@@ -177,6 +177,12 @@ export default function Storefront() {
         <img className="hero-image" src="https://avidezuri.com/images/hero-banner.jpg" alt="" aria-hidden="true" />
         <div className="hero-orb orb-one" /><div className="hero-orb orb-two" /><div className="hero-orb orb-three" />
         <div className="christmas-sparkle" aria-hidden="true">✦　❄　✧　❄　✦</div>
+        <div className="christmas-brand-mark"><img src="/white%20logo.png" alt="Avidezuri" /></div>
+        <div className="christmas-product-art" aria-label="Avidezuri original perfume collection">
+          <img className="christmas-bottle bottle-one" src="https://avidezuri.com/images/de-night.png" alt="DE NIGHT perfume bottle" />
+          <img className="christmas-bottle bottle-two" src="https://avidezuri.com/images/de-swim.png" alt="DE SWIM perfume bottle" />
+          <img className="christmas-bottle bottle-three" src="https://avidezuri.com/images/de-black.png" alt="DE BLACK perfume bottle" />
+        </div>
         <div className="hero-copy christmas-copy">
           <p className="eyebrow">AVIDEZURI · THE CHRISTMAS EDIT</p>
           <h1><span>Merry</span><em>Christmas.</em></h1>
