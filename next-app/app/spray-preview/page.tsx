@@ -117,11 +117,14 @@ export default function SprayPreviewPage() {
     const nozzleRect = anchor.getBoundingClientRect();
     const origin = { x: nozzleRect.left - stageRect.left + nozzleRect.width / 2, y: nozzleRect.top - stageRect.top + nozzleRect.height / 2 };
     const mobile = window.innerWidth <= 720;
-    const colors = ["255,252,245", "229,210,174", "242,232,216"];
-    particlesRef.current = Array.from({ length: 150 }, () => {
-      const angle = (mobile ? -Math.PI / 2 : -Math.PI / 4.2) + (Math.random() - .5) * (mobile ? .95 : .78);
-      const speed = 2.6 + Math.random() * 6.8;
-      return { x:origin.x, y:origin.y, vx:Math.cos(angle)*speed, vy:Math.sin(angle)*speed, size:1.5+Math.random()*12, alpha:0, life:0, max:65+Math.random()*75, color:colors[Math.floor(Math.random()*colors.length)] };
+    const colors = ["255,252,245", "229,210,174", "242,232,216", "255,255,255"];
+    // A broad, high-volume atomizer burst: across the full notes column on desktop,
+    // and upward over the complete notes stack on mobile.
+    particlesRef.current = Array.from({ length: 620 }, () => {
+      const angle = (mobile ? -Math.PI / 2 : -0.04) + (Math.random() - .5) * (mobile ? 1.18 : 1.02);
+      const speed = 5.5 + Math.random() * 10.5;
+      const delay = Math.random() * 22;
+      return { x:origin.x, y:origin.y, vx:Math.cos(angle)*speed, vy:Math.sin(angle)*speed, size:2+Math.random()*17, alpha:0, life:-delay, max:85+Math.random()*95, color:colors[Math.floor(Math.random()*colors.length)] };
     });
     const context = canvas.getContext("2d");
     if (context) {
@@ -132,9 +135,11 @@ export default function SprayPreviewPage() {
         ctx.clearRect(0,0,rect.width,rect.height);
         const particles = particlesRef.current;
         for (let i=particles.length-1;i>=0;i--) {
-          const p=particles[i]; p.life++; p.vx*=.925; p.vy=p.vy*.925-.02; p.x+=p.vx; p.y+=p.vy; p.size+=.12;
+          const p=particles[i];
+          if (p.life < 0) { p.life++; continue; }
+          p.life++; p.vx*=.982; p.vy=p.vy*.982-.008; p.x+=p.vx; p.y+=p.vy; p.size+=.19;
           const progress=p.life/p.max;
-          p.alpha=progress<.18?.25*(progress/.18):.25*Math.pow(1-(progress-.18)/.82,1.6);
+          p.alpha=progress<.16?.62*(progress/.16):.62*Math.pow(1-(progress-.16)/.84,1.35);
           if(progress>=1){particles.splice(i,1);continue;}
           const gradient=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.size);
           gradient.addColorStop(0,`rgba(${p.color},${p.alpha})`);
@@ -172,12 +177,12 @@ export default function SprayPreviewPage() {
         .sp-select-row{display:flex;justify-content:center;align-items:center;gap:12px;margin:0 auto 18px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#837365}
         .sp-select-row select{max-width:240px;border:1px solid #d8c5a8;border-radius:30px;padding:10px 15px;background:#fffdf9;color:#332b25;font:11px Inter,Arial}
         .sp-stage{position:relative;isolation:isolate;width:min(100%,900px);min-height:550px;margin:0 auto;border:1px solid rgba(197,164,114,.25);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(247,242,234,.62));box-shadow:0 24px 60px rgba(34,31,28,.06);overflow:hidden;display:grid;grid-template-columns:.92fr 1.08fr;align-items:center;padding:36px 42px;gap:24px}
-        .sp-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+        .sp-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
         .sp-bottle-col{position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;min-width:0}
         .sp-bottle-frame{position:relative;width:min(100%,260px);height:405px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 15px 18px rgba(34,31,28,.10))}
-        .sp-bottle-img{width:100%;height:100%;object-fit:contain;display:block;mix-blend-mode:multiply}
+        .sp-bottle-img{width:100%;height:100%;object-fit:contain;display:block;background:transparent;mix-blend-mode:multiply;filter:contrast(1.08) saturate(1.04)}
         .sp-nozzle{position:absolute;top:23%;left:50%;width:2px;height:2px;transform:translate(-50%,-50%);pointer-events:none}
-        .sp-pump{position:absolute;top:23%;left:50%;transform:translate(-50%,-50%);z-index:5;white-space:nowrap;border:1px solid #c5a472;border-radius:999px;background:rgba(255,253,249,.94);color:#514337;padding:9px 13px;box-shadow:0 5px 18px rgba(34,31,28,.12);font:600 9px Inter,Arial;letter-spacing:.17em;cursor:pointer;animation:spPulse 1.5s ease-in-out infinite}
+        .sp-pump{position:absolute;top:23%;left:50%;transform:translate(-50%,-50%);z-index:7;white-space:nowrap;border:1px solid #c5a472;border-radius:999px;background:rgba(255,253,249,.94);color:#514337;padding:9px 13px;box-shadow:0 5px 18px rgba(34,31,28,.12);font:600 9px Inter,Arial;letter-spacing:.17em;cursor:pointer;animation:spPulse 1.5s ease-in-out infinite}
         @keyframes spPulse{50%{opacity:.58;box-shadow:0 0 22px rgba(197,164,114,.55)}}
         .sp-bottle-hint{margin:0;color:#8b7c6c;font:italic 13px 'Cormorant Garamond',Georgia,serif;text-align:center}
         .sp-notes{position:relative;z-index:4;display:flex;flex-direction:column;gap:15px;min-width:0}
