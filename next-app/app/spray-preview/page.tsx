@@ -61,7 +61,7 @@ type Particle = { x:number; y:number; vx:number; vy:number; size:number; alpha:n
 
 export default function SprayPreviewPage() {
   const [selectedSlug, setSelectedSlug] = useState("de-wanted");
-  const [revealed, setRevealed] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(0);
   const [flatRevealed, setFlatRevealed] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const nozzleRef = useRef<HTMLSpanElement>(null);
@@ -107,7 +107,7 @@ export default function SprayPreviewPage() {
 
   const spray = () => {
     stopAnimation();
-    setRevealed(false);
+    setVisibleCount(0);
     setFlatRevealed(false);
     const stage = stageRef.current;
     const anchor = nozzleRef.current;
@@ -149,7 +149,7 @@ export default function SprayPreviewPage() {
     }
     if (hasPyramid) {
       noteGroups.forEach((tier,index) => {
-        timersRef.current.push(window.setTimeout(() => setRevealed(true), 600 + index * 1150));
+        timersRef.current.push(window.setTimeout(() => setVisibleCount(index + 1), 600 + index * 1150));
       });
     } else {
       timersRef.current.push(window.setTimeout(() => setFlatRevealed(true), 600));
@@ -209,10 +209,10 @@ export default function SprayPreviewPage() {
         </div>
         <div className="sp-notes" aria-live="polite">
           <p className="sp-notes-heading">A fragrance, revealed in layers</p>
-          {hasPyramid ? noteGroups.map((tier,index) => <article key={tier.key} className={`sp-note-card ${revealed && index === 0 ? "visible" : ""}`} style={{"--wisp":tier.tint} as React.CSSProperties}>
+          {hasPyramid ? noteGroups.map((tier,index) => <article key={tier.key} className={`sp-note-card ${visibleCount > index ? "visible" : ""}`} style={{"--wisp":tier.tint} as React.CSSProperties}>
             <small>{tier.eyebrow}</small><h2>{tier.title}</h2><p>{profile[tier.key]?.join(" · ")}</p>
           </article>) : <article className={`sp-flat-notes ${flatRevealed ? "visible" : ""}`}><small>THE FRAGRANCE · LISTED NOTES</small><p>{(profile.notes ?? []).join(" · ")}</p></article>}
-          {hasPyramid && noteGroups.map((tier,index) => <style jsx key={tier.key}>{`.sp-note-card:nth-of-type(${index+2}).visible{opacity:1;transform:translate(0,0) scale(1);filter:blur(0)}`}</style>)}
+
         </div>
       </section>
       <p className="sp-footer">INTERACTIVE PREVIEW · YOUR LIVE STOREFRONT IS UNCHANGED</p>
