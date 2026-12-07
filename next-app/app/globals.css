@@ -471,3 +471,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .scent-discovery-footer button{padding:13px 17px;border:0;background:#321b37;color:#fff;font-size:9px;letter-spacing:.13em}
 @media(max-width:700px){.scent-discovery-backdrop{padding:10px}.scent-discovery-modal{grid-template-columns:1fr;max-height:94vh}.scent-discovery-visual{min-height:390px;padding:22px}.scent-bottle-stage{min-height:285px}.scent-bottle-stage>img{height:240px;width:58%}.scent-pump-button{top:8%;right:0}.scent-discovery-content{padding:28px 23px 24px}.scent-discovery-content h2{font-size:3rem}.scent-note-pyramid{gap:8px}.scent-note-pyramid article{padding:11px 13px}}
 @media(prefers-reduced-motion:reduce){.scent-discovery-modal,.scent-discovery-backdrop,.scent-orbit,.scent-mist i{animation:none!important}.scent-discovery-modal *{transition:none!important}}
+
+/* Reference link in the scent discovery panel */
+.scent-reference-link{display:inline-flex;align-self:flex-start;margin-top:10px;padding:10px 0;border-bottom:1px solid #b78b78;color:#6f435f;font-size:9px;font-weight:600;letter-spacing:.13em;text-decoration:none;transition:color .2s,border-color .2s}
+.scent-reference-link:hover{color:#321b37;border-color:#321b37}
