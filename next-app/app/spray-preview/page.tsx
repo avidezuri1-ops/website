@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
 type Product = { name: string; slug: string };
 type Profile = { top?: string[]; heart?: string[]; base?: string[]; notes?: string[] };
@@ -209,7 +209,7 @@ export default function SprayPreviewPage() {
         </div>
         <div className="sp-notes" aria-live="polite">
           <p className="sp-notes-heading">A fragrance, revealed in layers</p>
-          {hasPyramid ? noteGroups.map((tier,index) => <article key={tier.key} className={`sp-note-card ${visibleCount > index ? "visible" : ""}`} style={{"--wisp":tier.tint} as React.CSSProperties}>
+          {hasPyramid ? noteGroups.map((tier,index) => <article key={tier.key} className={`sp-note-card ${visibleCount > index ? "visible" : ""}`} style={{"--wisp":tier.tint} as CSSProperties}>
             <small>{tier.eyebrow}</small><h2>{tier.title}</h2><p>{profile[tier.key]?.join(" · ")}</p>
           </article>) : <article className={`sp-flat-notes ${flatRevealed ? "visible" : ""}`}><small>THE FRAGRANCE · LISTED NOTES</small><p>{(profile.notes ?? []).join(" · ")}</p></article>}
 
