@@ -350,27 +350,23 @@ export default function Storefront() {
               <span className="scent-orbit scent-orbit-two" aria-hidden="true" />
               <span className="scent-mist" aria-hidden="true"><i /><i /><i /><i /><i /></span>
               <img src={`/images/${discoveryProduct.slug}.png`} alt={discoveryProduct.name} />
-              <button className="scent-pump-button" type="button" onClick={() => setSprayActivated(true)} aria-label="Press the perfume spray to reveal its fragrance notes"><span className="pump-icon">⌁</span><b>{sprayActivated ? "SPRAY AGAIN" : "PRESS TO SPRAY"}</b></button>
+              <button className="scent-pump-button" type="button" onClick={() => setSprayActivated((current) => !current)} aria-label="Press the perfume pump to reveal its fragrance notes"><span className="pump-icon">⌁</span><b>{sprayActivated ? "SPRAY AGAIN" : "SPRAY HERE"}</b></button>
             </div>
             <p className="scent-discovery-hint">{sprayActivated ? "A fragrance unfolds in three layers." : "Press the atomizer to discover the fragrance."}</p>
           </div>
           <div className="scent-discovery-content">
             <p className="eyebrow">{discoveryProduct.category === "exclusive" ? "EXCLUSIVE COLLECTION" : "EVERYDAY COLLECTION"}</p>
             <h2 id="scent-discovery-title">{discoveryProduct.name}</h2>
-            <p className="scent-discovery-intro">Inspired by <strong>{scentProfiles[discoveryProduct.slug]?.inspiredBy ?? "a reference fragrance"}</strong>. Press the atomizer to reveal its scent profile.</p>
+            <p className="scent-discovery-intro">Press the atomizer to reveal the fragrance notes.</p>
             {(() => {
               const profile = scentProfiles[discoveryProduct.slug];
-              if (!profile) return <p className="scent-note-disclaimer">Reference profile is being verified.</p>;
-              return <>
-                <div className={`scent-note-pyramid ${sprayActivated ? "notes-revealed" : ""}`}>
-                  {profile.top && <article><span>01 · THE FIRST IMPRESSION</span><h3>Top notes</h3><p>{profile.top.join(" · ")}</p></article>}
-                  {profile.heart && <article><span>02 · THE HEART</span><h3>Heart notes</h3><p>{profile.heart.join(" · ")}</p></article>}
-                  {profile.base && <article><span>03 · THE LASTING TRAIL</span><h3>Base notes</h3><p>{profile.base.join(" · ")}</p></article>}
-                  {profile.notes && <article><span>REFERENCE PROFILE</span><h3>Listed notes</h3><p>{profile.notes.join(" · ")}</p></article>}
-                </div>
-                <p className="scent-note-disclaimer">These are the published notes of the inspiration fragrance, not a confirmed ingredient list or formula for Avidezuri.</p>
-                <a className="scent-reference-link" href={profile.referenceUrl} target="_blank" rel="noreferrer">VIEW FRAGRANCE REFERENCE ↗</a>
-              </>;
+              if (!profile) return <p className="scent-note-disclaimer">Fragrance notes coming soon.</p>;
+              return <div className={`scent-note-pyramid ${sprayActivated ? "notes-revealed" : ""}`}>
+                {profile.top && <article><span>01 · THE FIRST IMPRESSION</span><h3>Top notes</h3><p>{profile.top.join(" · ")}</p></article>}
+                {profile.heart && <article><span>02 · THE HEART</span><h3>Heart notes</h3><p>{profile.heart.join(" · ")}</p></article>}
+                {profile.base && <article><span>03 · THE LASTING TRAIL</span><h3>Base notes</h3><p>{profile.base.join(" · ")}</p></article>}
+                {profile.notes && <article><span>THE FRAGRANCE</span><h3>Listed notes</h3><p>{profile.notes.join(" · ")}</p></article>}
+              </div>;
             })()}
             <div className="scent-discovery-footer"><strong>{money(discoveryProduct.prices[selectedSizes[discoveryProduct.slug] ?? 0])}</strong><button type="button" onClick={() => { add(discoveryProduct); setDiscoveryProduct(null); }}>ADD TO BAG ↗</button></div>
           </div>
