@@ -37,6 +37,36 @@ const products: Product[] = [
   { name: "DE BLACK", slug: "de-black", category: "exclusive", isNew: true, prices: [1750, 2550, 4500] },
   { name: "DE NOIR", slug: "de-noir", category: "exclusive", isNew: true, prices: [1750, 2550, 4500] },
 ];
+
+type ScentProfile = { inspiredBy: string; referenceUrl: string; top?: string[]; heart?: string[]; base?: string[]; notes?: string[] };
+const scentProfiles: Record<string, ScentProfile> = {
+"de-marj":{inspiredBy:"Ahmed Al Maghribi Marj",referenceUrl:"https://www.fragrantica.com/perfume/Ahmed-Al-Maghribi/Marj-104339.html",top:["Oud","Honey","Elemi","Pink Pepper","Nutmeg","Bergamot","Mandarin"],heart:["Cashmere Wood","Saffron","Orange Blossom","Jasmine","Cinnamon","Patchouli","Vetiver"],base:["Agarwood","Leather","Saffron","Amber","Raspberry","Sandalwood","Ambergris","Musk","Oakmoss","Violet","Pear"]},
+"de-ignite-oud":{inspiredBy:"Ahmed Al Maghribi Ignite Oud",referenceUrl:"https://www.fragrantica.com/perfume/Ahmed-Al-Maghribi/Ignite-Oud-99960.html",top:["Leather","Geranium"],heart:["Patchouli","Cedar"],base:["Amber","Sandalwood","Musk","Moss"]},
+"de-summer-oud":{inspiredBy:"Ahmed Al Maghribi Summer Oud",referenceUrl:"https://www.fragrantica.com/perfume/Ahmed-Al-Maghribi/Summer-Oud-99965.html",top:["Saffron","Mandarin Orange","Incense","Cypriol"],heart:["Rose","Amber","Cashmere Wood","Patchouli","Caramel"],base:["Oud","Leather","Musk","Oakmoss","Vetiver"]},
+"de-wanted":{inspiredBy:"Azzaro Wanted",referenceUrl:"https://www.fragrantica.com/perfume/Azzaro/Wanted-38686.html",top:["Lemon","Ginger","Lavender","Mint"],heart:["Apple","Guatemalan Cardamom","Juniper","Geranium"],base:["Tonka Bean","Amberwood","Haitian Vetiver"]},
+"de-night":{inspiredBy:"Al Rehab Dalal",referenceUrl:"https://www.fragrantica.com/perfume/ALREHAB-PERFUMES/Dalal-20120.html",notes:["Caramel","Vanilla","Orange","Sandalwood"]},
+"de-flora":{inspiredBy:"Gucci Flora by Gucci Eau de Parfum",referenceUrl:"https://www.fragrantica.com/perfume/Gucci/Flora-by-Gucci-Eau-de-Parfum-7610.html",top:["Peony","Citruses","Mandarin Orange"],heart:["Osmanthus","Rose"],base:["Sandalwood","Patchouli"]},
+"de-swim":{inspiredBy:"Louis Vuitton Afternoon Swim",referenceUrl:"https://www.fragrantica.com/perfume/Louis-Vuitton/Afternoon-Swim-53947.html",notes:["Sicilian Orange","Bergamot","Mandarin Orange","Ambergris","Ginger"]},
+"de-creventus":{inspiredBy:"Creed Absolu Aventus 2023",referenceUrl:"https://www.fragrantica.com/perfume/Creed/Absolu-Aventus-2023-84112.html",top:["Grapefruit","Bergamot","Pink Pepper","Black Currant","Pineapple","Nutmeg","Cloves"],heart:["Ginger","Cinnamon","Citron","Cardamom","Rose"],base:["Patchouli","Vetiver","Oakmoss","Ambroxan","Sandalwood","Musk","Tonka","Evernyl"]},
+"de-movement":{inspiredBy:"Gucci Envy",referenceUrl:"https://www.fragrantica.com/perfume/Gucci/Envy-97.html",top:["Bergamot","Freesia","Pineapple","Magnolia","Peach"],heart:["Lily-of-the-Valley","Hyacinth","Jasmine","Iris","Violet","Rose"],base:["Oakmoss","Jasmine","Cedar","Musk","Sandalwood"]},
+"de-angel":{inspiredBy:"Kilian Angels’ Share",referenceUrl:"https://www.fragrantica.com/perfume/By-Kilian/Angels-Share-62615.html",top:["Cognac"],heart:["Cinnamon","Tonka Bean","Oak","Hedione"],base:["Vanilla","Praline","Sandalwood","Candied Almond"]},
+"de-aleesha":{inspiredBy:"Rasasi Hawas Ice",referenceUrl:"https://www.fragrantica.com/perfume/Rasasi/Hawas-Ice-89050.html",top:["Apple","Italian Lemon","Sicilian Bergamot","Star Anise"],heart:["Plum","Orange Blossom","Cardamom"],base:["Musk","Amber","Driftwood","Moss"]},
+"de-bomb":{inspiredBy:"Victoria’s Secret Bombshell",referenceUrl:"https://www.fragrantica.com/perfume/Victoria-s-Secret/Bombshell-10190.html",top:["Passionfruit","Grapefruit","Pineapple","Tangerine","Big Strawberry"],heart:["Peony","Vanilla Orchid","Red Berries","Jasmine","Lily-of-the-Valley"],base:["Musk","Woody Notes","Oakmoss"]},
+"de-ocean":{inspiredBy:"Iceberg",referenceUrl:"https://www.fragrantica.com/perfume/Iceberg/Iceberg-5203.html",top:["Galbanum","Bergamot","Basil","Orange Blossom","Lemon","Peach"],heart:["Lily","Lily-of-the-Valley","Jasmine","Orris Root","Rose","Ylang-Ylang"],base:["Oakmoss","Cedar","Vetiver","Sandalwood","Musk","Amber"]},
+"in-de-sea":{inspiredBy:"Chanel Bleu de Chanel",referenceUrl:"https://www.fragrantica.com/perfume/Chanel/Bleu-de-Chanel-9099.html",top:["Grapefruit","Lemon","Mint","Pink Pepper"],heart:["Ginger","Nutmeg","Jasmine","Iso E Super"],base:["Incense","Cedar","Vetiver","Sandalwood","Patchouli","Labdanum","White Musk"]},
+"de-sav-wild":{inspiredBy:"Tom Ford Tobacco Vanille",referenceUrl:"https://www.fragrantica.com/perfume/Tom-Ford/Tobacco-Vanille-1825.html",top:["Tobacco Leaf","Spicy Notes"],heart:["Vanilla","Cacao","Tonka Bean","Tobacco Blossom"],base:["Dried Fruits","Woody Notes"]},
+"de-true-bond":{inspiredBy:"BellaVita White Oud",referenceUrl:"https://www.fragrantica.com/perfume/BellaVita/White-Oud-107183.html",top:["Orange","Wormwood"],heart:["Freesia","Agarwood","Patchouli","Blackcurrant"],base:["Musk","Woody Notes","Tobacco","Amber"]},
+"de-aqua":{inspiredBy:"Rabanne Pure XS For Her",referenceUrl:"https://www.fragrantica.com/perfume/Rabanne/Pure-XS-For-Her-51424.html",notes:["Popcorn","Vanilla","Ylang-Ylang","Coconut","Peach","Orange Blossom","White Musk","Sandalwood","Amberwood","Ambrette"]},
+"de-cristal-rouge":{inspiredBy:"Fragrance World Barakkat Rouge 540 Extrait de Parfum",referenceUrl:"https://www.fragrantica.com/perfume/Fragrance-World/Barakkat-Rouge-540-Extrait-de-Parfum-107710.html",top:["Bitter Almond","Saffron"],heart:["Cedar","Jasmine"],base:["Woody Notes","Ambergris","Musk"]},
+"de-desire":{inspiredBy:"Alfred Dunhill Desire Blue",referenceUrl:"https://www.fragrantica.com/perfume/Alfred-Dunhill/Desire-Blue-1937.html",top:["Lychee","Mandarin Orange","Bergamot","Lotus"],heart:["Marine Notes","Orange","Brazilian Rosewood"],base:["Tonka Bean","Musk","Amber","Benzoin"]},
+"de-women":{inspiredBy:"Davidoff Echo Woman",referenceUrl:"https://www.fragrantica.com/perfume/Davidoff/Echo-Woman-588.html",top:["Vodka","White Musk"],heart:["Peony","Violet","Osmanthus","Iris"],base:["Woody Notes","Crystal Amber","Cinnamon"]},
+"de-leather":{inspiredBy:"Tom Ford Tuscan Leather",referenceUrl:"https://www.fragrantica.com/perfume/Tom-Ford/Tuscan-Leather-1849.html",top:["Raspberry","Saffron","Thyme"],heart:["Olibanum","Jasmine"],base:["Leather","Suede","Woody Notes","Amber"]},
+"de-fantasy":{inspiredBy:"Louis Vuitton Imagination",referenceUrl:"https://www.fragrantica.com/perfume/Louis-Vuitton/Imagination-67370.html",top:["Citron","Calabrian Bergamot","Sicilian Orange"],heart:["Tunisian Neroli","Nigerian Ginger","Ceylon Cinnamon"],base:["Chinese Black Tea","Ambroxan","Guaiac Wood","Olibanum"]},
+"de-mountain":{inspiredBy:"Creed Silver Mountain Water",referenceUrl:"https://www.fragrantica.com/perfume/Creed/Silver-Mountain-Water-472.html",top:["Bergamot","Mandarin Orange"],heart:["Green Tea","Black Currant"],base:["Musk","Petitgrain","Sandalwood","Galbanum"]},
+"de-black":{inspiredBy:"Yves Saint Laurent Black Opium",referenceUrl:"https://www.fragrantica.com/perfume/Yves-Saint-Laurent/Black-Opium-25324.html",top:["Pear","Pink Pepper","Orange Blossom"],heart:["Coffee","Jasmine","Bitter Almond","Licorice"],base:["Vanilla","Patchouli","Cashmere Wood","Cedar"]},
+"de-noir":{inspiredBy:"Louis Vuitton Ombre Nomade",referenceUrl:"https://www.fragrantica.com/perfume/Louis-Vuitton/Ombre-Nomade-49755.html",notes:["Agarwood (Oud)","Rose","Raspberry","Saffron","Amberwood","Benzoin","Birch","Incense","Geranium"]}
+};
+
 type CartLine = { product: Product; sizeIndex: number; quantity: number };
 const money = (value: number) => `Rs ${value.toLocaleString("en-PK")}`;
 const deliveryZones = [
@@ -327,13 +357,21 @@ export default function Storefront() {
           <div className="scent-discovery-content">
             <p className="eyebrow">{discoveryProduct.category === "exclusive" ? "EXCLUSIVE COLLECTION" : "EVERYDAY COLLECTION"}</p>
             <h2 id="scent-discovery-title">{discoveryProduct.name}</h2>
-            <p className="scent-discovery-intro">Every fragrance has a story. Explore its scent profile below.</p>
-            <div className={`scent-note-pyramid ${sprayActivated ? "notes-revealed" : ""}`}>
-              <article><span>01 · THE FIRST IMPRESSION</span><h3>Top notes</h3><p>Official notes to be confirmed</p></article>
-              <article><span>02 · THE HEART</span><h3>Heart notes</h3><p>Official notes to be confirmed</p></article>
-              <article><span>03 · THE LASTING TRAIL</span><h3>Base notes</h3><p>Official notes to be confirmed</p></article>
-            </div>
-            <p className="scent-note-disclaimer">We’ll publish the verified note pyramid for this fragrance here. No scent notes are guessed or substituted.</p>
+            <p className="scent-discovery-intro">Inspired by <strong>{scentProfiles[discoveryProduct.slug]?.inspiredBy ?? "a reference fragrance"}</strong>. Press the atomizer to reveal its scent profile.</p>
+            {(() => {
+              const profile = scentProfiles[discoveryProduct.slug];
+              if (!profile) return <p className="scent-note-disclaimer">Reference profile is being verified.</p>;
+              return <>
+                <div className={\`scent-note-pyramid \${sprayActivated ? "notes-revealed" : ""}\`}>
+                  {profile.top && <article><span>01 · THE FIRST IMPRESSION</span><h3>Top notes</h3><p>{profile.top.join(" · ")}</p></article>}
+                  {profile.heart && <article><span>02 · THE HEART</span><h3>Heart notes</h3><p>{profile.heart.join(" · ")}</p></article>}
+                  {profile.base && <article><span>03 · THE LASTING TRAIL</span><h3>Base notes</h3><p>{profile.base.join(" · ")}</p></article>}
+                  {profile.notes && <article><span>REFERENCE PROFILE</span><h3>Listed notes</h3><p>{profile.notes.join(" · ")}</p></article>}
+                </div>
+                <p className="scent-note-disclaimer">These are the published notes of the inspiration fragrance, not a confirmed ingredient list or formula for Avidezuri.</p>
+                <a className="scent-reference-link" href={profile.referenceUrl} target="_blank" rel="noreferrer">VIEW FRAGRANCE REFERENCE ↗</a>
+              </>;
+            })()}
             <div className="scent-discovery-footer"><strong>{money(discoveryProduct.prices[selectedSizes[discoveryProduct.slug] ?? 0])}</strong><button type="button" onClick={() => { add(discoveryProduct); setDiscoveryProduct(null); }}>ADD TO BAG ↗</button></div>
           </div>
         </section>
