@@ -158,7 +158,7 @@ export default function SprayPreviewPage() {
 
   const changeProduct = (slug: string) => {
     stopAnimation();
-    setRevealed(false);
+    setVisibleCount(0);
     setFlatRevealed(false);
     setSelectedSlug(slug);
   };
