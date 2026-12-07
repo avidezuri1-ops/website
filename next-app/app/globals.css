@@ -444,9 +444,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .scent-orbit-one{width:86%;height:45%;transform:rotate(-24deg);animation:scent-orbit 14s linear infinite}
 .scent-orbit-two{width:74%;height:58%;transform:rotate(35deg);animation:scent-orbit 19s linear infinite reverse}
 @keyframes scent-orbit{to{transform:rotate(336deg)}}
-.scent-pump-button{position:absolute;z-index:4;right:3%;top:12%;display:flex;flex-direction:column;align-items:center;gap:7px;padding:11px 13px;border:1px solid rgba(239,204,158,.7);background:rgba(20,8,23,.76);color:#f4d6a8;font-size:8px;letter-spacing:.12em}
-.pump-icon{font-size:23px;line-height:1}
-.scent-pump-button:active .pump-icon{transform:translateY(4px)}
+.scent-pump-button{position:absolute;z-index:5;left:50%;top:6%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;min-width:104px;padding:8px 13px;border:1px solid rgba(255,224,177,.95);border-radius:3px;background:rgba(27,10,27,.88);color:#ffe0ad;font-size:9px;font-weight:700;letter-spacing:.16em;box-shadow:0 0 0 0 rgba(255,220,170,.55),0 5px 22px rgba(0,0,0,.3);animation:spray-prompt-flash 1.15s ease-in-out infinite}
+@keyframes spray-prompt-flash{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,220,170,.5),0 5px 22px rgba(0,0,0,.3)}50%{opacity:.62;box-shadow:0 0 0 9px rgba(255,220,170,0),0 0 28px rgba(255,220,170,.7)}}
+.pump-icon{font-size:19px;line-height:1}
+.scent-pump-button:active{transform:translateX(-50%) translateY(3px)}
+.scent-pump-button:active .pump-icon{transform:translateY(3px)}
 .scent-mist{position:absolute;z-index:3;top:27%;left:54%;width:42%;height:35%;opacity:0;pointer-events:none;filter:blur(1px)}
 .scent-mist i{position:absolute;bottom:0;left:0;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle,rgba(255,239,211,.85),rgba(240,202,157,.08) 70%,transparent);opacity:0}
 .is-sprayed .scent-mist{opacity:1}
@@ -459,8 +461,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .scent-discovery-content h2{margin:4px 0 10px;font:400 clamp(2.7rem,5vw,4.5rem)/1 var(--serif);letter-spacing:-.035em}
 .scent-discovery-intro{margin:0 0 28px;color:#786b78;font-size:12px;line-height:1.7}
 .scent-note-pyramid{display:grid;gap:10px}
-.scent-note-pyramid article{padding:14px 16px;border-left:2px solid #b78b78;background:#fffaf8;opacity:.48;transform:translateX(0);transition:opacity .35s,transform .35s}
-.scent-note-pyramid.notes-revealed article{opacity:1;transform:translateX(5px)}
+.scent-note-pyramid article{padding:14px 16px;border-left:2px solid #b78b78;background:#fffaf8;opacity:.12;transform:translateY(12px);transition:opacity .5s,transform .5s}
+.scent-note-pyramid.notes-revealed article{opacity:1;transform:translateY(0)}
 .scent-note-pyramid article:nth-child(2){transition-delay:.1s}.scent-note-pyramid article:nth-child(3){transition-delay:.2s}
 .scent-note-pyramid article>span{color:#9b788c;font-size:8px;letter-spacing:.15em}
 .scent-note-pyramid h3{margin:5px 0 3px;font:400 22px var(--serif)}
@@ -473,5 +475,3 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:reduce){.scent-discovery-modal,.scent-discovery-backdrop,.scent-orbit,.scent-mist i{animation:none!important}.scent-discovery-modal *{transition:none!important}}
 
 /* Reference link in the scent discovery panel */
-.scent-reference-link{display:inline-flex;align-self:flex-start;margin-top:10px;padding:10px 0;border-bottom:1px solid #b78b78;color:#6f435f;font-size:9px;font-weight:600;letter-spacing:.13em;text-decoration:none;transition:color .2s,border-color .2s}
-.scent-reference-link:hover{color:#321b37;border-color:#321b37}
