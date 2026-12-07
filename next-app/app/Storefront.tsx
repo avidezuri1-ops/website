@@ -362,7 +362,7 @@ export default function Storefront() {
               const profile = scentProfiles[discoveryProduct.slug];
               if (!profile) return <p className="scent-note-disclaimer">Reference profile is being verified.</p>;
               return <>
-                <div className={\`scent-note-pyramid \${sprayActivated ? "notes-revealed" : ""}\`}>
+                <div className={`scent-note-pyramid ${sprayActivated ? "notes-revealed" : ""}`}>
                   {profile.top && <article><span>01 · THE FIRST IMPRESSION</span><h3>Top notes</h3><p>{profile.top.join(" · ")}</p></article>}
                   {profile.heart && <article><span>02 · THE HEART</span><h3>Heart notes</h3><p>{profile.heart.join(" · ")}</p></article>}
                   {profile.base && <article><span>03 · THE LASTING TRAIL</span><h3>Base notes</h3><p>{profile.base.join(" · ")}</p></article>}
