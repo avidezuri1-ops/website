@@ -58,6 +58,8 @@ export default function Storefront() {
   const [orderResult, setOrderResult] = useState<{ order_number: string; total_pkr: number; preview_only: boolean; whatsapp_url: string | null } | null>(null);
   const [checkoutError, setCheckoutError] = useState("");
   const [christmasTime, setChristmasTime] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0, expired: false });
+  const [discoveryProduct, setDiscoveryProduct] = useState<Product | null>(null);
+  const [sprayActivated, setSprayActivated] = useState(false);
 
   useEffect(() => {
     const christmas = new Date("2026-12-25T00:00:00+05:00").getTime();
@@ -186,6 +188,7 @@ export default function Storefront() {
         <div className="fragrance-art">
           {product.isNew && <span className="new-label">JUST ARRIVED</span>}
           <img src={`/images/${product.slug}.png`} alt={product.name} loading={index < 5 ? "eager" : "lazy"} />
+          <button className="discover-spray-trigger" type="button" onClick={() => { setDiscoveryProduct(product); setSprayActivated(false); }} aria-label={`Explore the fragrance notes for ${product.name}`}>EXPLORE SCENT <span>✦</span></button>
           <span className="art-index">{String(index + 1).padStart(2, "0")}</span>
         </div>
         <div className="fragrance-info">
@@ -305,6 +308,35 @@ export default function Storefront() {
           {checkoutError && <p className="form-error" role="alert">{checkoutError}</p>}<button type="button" className="submit-order" onClick={submitOrder} disabled={submitting}>{submitting ? "SAVING YOUR ORDER…" : "PLACE ORDER ↗"}</button>
           <p className="preview-note">Your order is securely recorded. Cash on delivery is available across Karachi.</p></>}
         </aside>
+      </div>}
+
+      {discoveryProduct && <div className="scent-discovery-backdrop" role="presentation" onClick={() => setDiscoveryProduct(null)}>
+        <section className={`scent-discovery-modal ${sprayActivated ? "is-sprayed" : ""}`} role="dialog" aria-modal="true" aria-labelledby="scent-discovery-title" onClick={(event) => event.stopPropagation()}>
+          <button className="scent-discovery-close" type="button" onClick={() => setDiscoveryProduct(null)} aria-label="Close fragrance discovery">×</button>
+          <div className="scent-discovery-visual">
+            <span className="scent-discovery-kicker">THE AVIDEZURI SCENT EXPERIENCE</span>
+            <div className="scent-bottle-stage">
+              <span className="scent-orbit scent-orbit-one" aria-hidden="true" />
+              <span className="scent-orbit scent-orbit-two" aria-hidden="true" />
+              <span className="scent-mist" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+              <img src={`/images/${discoveryProduct.slug}.png`} alt={discoveryProduct.name} />
+              <button className="scent-pump-button" type="button" onClick={() => setSprayActivated(true)} aria-label="Press the perfume spray to reveal its fragrance notes"><span className="pump-icon">⌁</span><b>{sprayActivated ? "SPRAY AGAIN" : "PRESS TO SPRAY"}</b></button>
+            </div>
+            <p className="scent-discovery-hint">{sprayActivated ? "A fragrance unfolds in three layers." : "Press the atomizer to discover the fragrance."}</p>
+          </div>
+          <div className="scent-discovery-content">
+            <p className="eyebrow">{discoveryProduct.category === "exclusive" ? "EXCLUSIVE COLLECTION" : "EVERYDAY COLLECTION"}</p>
+            <h2 id="scent-discovery-title">{discoveryProduct.name}</h2>
+            <p className="scent-discovery-intro">Every fragrance has a story. Explore its scent profile below.</p>
+            <div className={`scent-note-pyramid ${sprayActivated ? "notes-revealed" : ""}`}>
+              <article><span>01 · THE FIRST IMPRESSION</span><h3>Top notes</h3><p>Official notes to be confirmed</p></article>
+              <article><span>02 · THE HEART</span><h3>Heart notes</h3><p>Official notes to be confirmed</p></article>
+              <article><span>03 · THE LASTING TRAIL</span><h3>Base notes</h3><p>Official notes to be confirmed</p></article>
+            </div>
+            <p className="scent-note-disclaimer">We’ll publish the verified note pyramid for this fragrance here. No scent notes are guessed or substituted.</p>
+            <div className="scent-discovery-footer"><strong>{money(discoveryProduct.prices[selectedSizes[discoveryProduct.slug] ?? 0])}</strong><button type="button" onClick={() => { add(discoveryProduct); setDiscoveryProduct(null); }}>ADD TO BAG ↗</button></div>
+          </div>
+        </section>
       </div>}
     </main>
   );
