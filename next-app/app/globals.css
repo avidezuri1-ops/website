@@ -475,3 +475,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:reduce){.scent-discovery-modal,.scent-discovery-backdrop,.scent-orbit,.scent-mist i{animation:none!important}.scent-discovery-modal *{transition:none!important}}
 
 /* Reference link in the scent discovery panel */
+
+
+/* Powerful homepage atomizer spray and sequential fragrance reveal */
+.scent-mist{z-index:4;top:25%;left:52%;width:55%;height:55%;overflow:visible;opacity:0;pointer-events:none;filter:blur(.4px)}
+.scent-mist i{position:absolute;left:0;bottom:0;width:clamp(5px,1vw,12px);height:clamp(5px,1vw,12px);border-radius:50%;background:radial-gradient(circle,rgba(255,250,239,.98) 0%,rgba(238,207,165,.72) 35%,rgba(230,191,143,0) 75%);opacity:0;box-shadow:0 0 12px rgba(255,235,202,.42)}
+.is-sprayed .scent-mist{opacity:1}
+.is-sprayed .scent-mist i{animation:avz-powerful-atomizer 1.8s cubic-bezier(.12,.62,.25,1) both}
+.scent-mist i:nth-child(3n){animation-duration:2.1s}.scent-mist i:nth-child(4n){animation-duration:1.55s}.scent-mist i:nth-child(5n){animation-delay:.18s}.scent-mist i:nth-child(7n){animation-delay:.32s}.scent-mist i:nth-child(11n){animation-delay:.48s}
+.scent-mist i:nth-child(1){left:0%;bottom:4%}.scent-mist i:nth-child(2){left:8%;bottom:16%}.scent-mist i:nth-child(3){left:16%;bottom:8%}.scent-mist i:nth-child(4){left:24%;bottom:22%}.scent-mist i:nth-child(5){left:32%;bottom:12%}.scent-mist i:nth-child(6){left:40%;bottom:26%}.scent-mist i:nth-child(7){left:48%;bottom:10%}.scent-mist i:nth-child(8){left:56%;bottom:20%}.scent-mist i:nth-child(9){left:64%;bottom:5%}.scent-mist i:nth-child(10){left:72%;bottom:18%}.scent-mist i:nth-child(11){left:80%;bottom:8%}.scent-mist i:nth-child(12){left:88%;bottom:24%}.scent-mist i:nth-child(13){left:96%;bottom:12%}
+@keyframes avz-powerful-atomizer{0%{opacity:0;transform:translate3d(0,0,0) scale(.35)}12%{opacity:.95}65%{opacity:.72}100%{opacity:0;transform:translate3d(100px,-170px,0) scale(2.7)}}
+.scent-note-pyramid article{opacity:.08;transform:translate(26px,20px) scale(.98);filter:blur(3px);transition:opacity .9s ease,transform 1.15s cubic-bezier(.22,1,.36,1),filter .9s ease}
+.scent-note-pyramid article.note-layer-visible{opacity:1;transform:translate(0,0) scale(1);filter:blur(0)}
+.scent-note-pyramid.notes-revealed article{opacity:.08;transform:translate(26px,20px) scale(.98)}
+.scent-note-pyramid.notes-revealed article.note-layer-visible{opacity:1;transform:translate(0,0) scale(1);filter:blur(0)}
+@media(prefers-reduced-motion:reduce){.scent-mist i{animation:none!important}.scent-note-pyramid article{filter:none;transform:none;transition:none}}

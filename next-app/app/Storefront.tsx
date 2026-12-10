@@ -90,6 +90,7 @@ export default function Storefront() {
   const [christmasTime, setChristmasTime] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0, expired: false });
   const [discoveryProduct, setDiscoveryProduct] = useState<Product | null>(null);
   const [sprayActivated, setSprayActivated] = useState(false);
+  const [visibleNoteCount, setVisibleNoteCount] = useState(0);
 
   useEffect(() => {
     const christmas = new Date("2026-12-25T00:00:00+05:00").getTime();
@@ -107,6 +108,14 @@ export default function Storefront() {
     const timer = window.setInterval(updateCountdown, 1000);
     return () => window.clearInterval(timer);
   }, []);
+
+
+
+  useEffect(() => {
+    if (!sprayActivated) { setVisibleNoteCount(0); return; }
+    const timers = [550, 1650, 2750].map((delay, index) => window.setTimeout(() => setVisibleNoteCount(index + 1), delay));
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [sprayActivated, discoveryProduct?.slug]);
 
   const visibleProducts = useMemo(() => products.filter((product) => {
     const matchesCategory = category === "all" || product.category === category;
@@ -218,7 +227,7 @@ export default function Storefront() {
         <div className="fragrance-art">
           {product.isNew && <span className="new-label">JUST ARRIVED</span>}
           <img src={`/images/${product.slug}.png`} alt={product.name} loading={index < 5 ? "eager" : "lazy"} />
-          <button className="discover-spray-trigger" type="button" onClick={() => { setDiscoveryProduct(product); setSprayActivated(false); }} aria-label={`Explore the fragrance notes for ${product.name}`}>EXPLORE SCENT <span>✦</span></button>
+          <button className="discover-spray-trigger" type="button" onClick={() => { setDiscoveryProduct(product); setSprayActivated(false); setVisibleNoteCount(0); }} aria-label={`Explore the fragrance notes for ${product.name}`}>EXPLORE SCENT <span>✦</span></button>
           <span className="art-index">{String(index + 1).padStart(2, "0")}</span>
         </div>
         <div className="fragrance-info">
@@ -348,9 +357,9 @@ export default function Storefront() {
             <div className="scent-bottle-stage">
               <span className="scent-orbit scent-orbit-one" aria-hidden="true" />
               <span className="scent-orbit scent-orbit-two" aria-hidden="true" />
-              <span className="scent-mist" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+              <span className="scent-mist" aria-hidden="true">{Array.from({ length: 72 }, (_, index) => <i key={index} style={{ left: `${(index * 37) % 100}%`, bottom: `${(index * 53) % 55}%`, animationDelay: `${(index % 13) * 0.035}s` }} />)}</span>
               <img src={`/images/${discoveryProduct.slug}.png`} alt={discoveryProduct.name} />
-              <button className="scent-pump-button" type="button" onClick={() => setSprayActivated((current) => !current)} aria-label="Press the perfume pump to reveal its fragrance notes"><span className="pump-icon">⌁</span><b>{sprayActivated ? "SPRAY AGAIN" : "SPRAY HERE"}</b></button>
+              <button className="scent-pump-button" type="button" onClick={() => { setVisibleNoteCount(0); setSprayActivated(false); window.setTimeout(() => setSprayActivated(true), 20); }} aria-label="Press the perfume pump to reveal its fragrance notes"><span className="pump-icon">⌁</span><b>{sprayActivated ? "SPRAY AGAIN" : "SPRAY HERE"}</b></button>
             </div>
             <p className="scent-discovery-hint">{sprayActivated ? "A fragrance unfolds in three layers." : "Press the atomizer to discover the fragrance."}</p>
           </div>
@@ -362,10 +371,10 @@ export default function Storefront() {
               const profile = scentProfiles[discoveryProduct.slug];
               if (!profile) return <p className="scent-note-disclaimer">Fragrance notes coming soon.</p>;
               return <div className={`scent-note-pyramid ${sprayActivated ? "notes-revealed" : ""}`}>
-                {profile.top && <article><span>01 · THE FIRST IMPRESSION</span><h3>Top notes</h3><p>{profile.top.join(" · ")}</p></article>}
-                {profile.heart && <article><span>02 · THE HEART</span><h3>Heart notes</h3><p>{profile.heart.join(" · ")}</p></article>}
-                {profile.base && <article><span>03 · THE LASTING TRAIL</span><h3>Base notes</h3><p>{profile.base.join(" · ")}</p></article>}
-                {profile.notes && <article><span>THE FRAGRANCE</span><h3>Listed notes</h3><p>{profile.notes.join(" · ")}</p></article>}
+                {profile.top && <article className={visibleNoteCount >= 1 ? "note-layer-visible" : ""}><span>01 · THE FIRST IMPRESSION</span><h3>Top notes</h3><p>{profile.top.join(" · ")}</p></article>}
+                {profile.heart && <article className={visibleNoteCount >= 2 ? "note-layer-visible" : ""}><span>02 · THE HEART</span><h3>Heart notes</h3><p>{profile.heart.join(" · ")}</p></article>}
+                {profile.base && <article className={visibleNoteCount >= 3 ? "note-layer-visible" : ""}><span>03 · THE LASTING TRAIL</span><h3>Base notes</h3><p>{profile.base.join(" · ")}</p></article>}
+                {profile.notes && <article className={visibleNoteCount >= 1 ? "note-layer-visible" : ""}><span>THE FRAGRANCE</span><h3>Listed notes</h3><p>{profile.notes.join(" · ")}</p></article>}
               </div>;
             })()}
             <div className="scent-discovery-footer"><strong>{money(discoveryProduct.prices[selectedSizes[discoveryProduct.slug] ?? 0])}</strong><button type="button" onClick={() => { add(discoveryProduct); setDiscoveryProduct(null); }}>ADD TO BAG ↗</button></div>
