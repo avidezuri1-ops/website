@@ -357,7 +357,7 @@ export default function Storefront() {
             <div className="scent-bottle-stage">
               <span className="scent-orbit scent-orbit-one" aria-hidden="true" />
               <span className="scent-orbit scent-orbit-two" aria-hidden="true" />
-              <span className="scent-mist" aria-hidden="true">{Array.from({ length: 72 }, (_, index) => <i key={index} />)}</span>
+              <span className="scent-mist" aria-hidden="true">{Array.from({ length: 72 }, (_, index) => <i key={index} style={{ left: `${(index * 37) % 100}%`, bottom: `${(index * 53) % 55}%`, animationDelay: `${(index % 13) * 0.035}s` }} />)}</span>
               <img src={`/images/${discoveryProduct.slug}.png`} alt={discoveryProduct.name} />
               <button className="scent-pump-button" type="button" onClick={() => { setVisibleNoteCount(0); setSprayActivated(false); window.setTimeout(() => setSprayActivated(true), 20); }} aria-label="Press the perfume pump to reveal its fragrance notes"><span className="pump-icon">⌁</span><b>{sprayActivated ? "SPRAY AGAIN" : "SPRAY HERE"}</b></button>
             </div>
