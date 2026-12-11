@@ -25,5 +25,5 @@ test("admin UI exposes product editing and size-specific inventory without check
   assert.match(html, /id="inventoryPanel"/);
   assert.match(admin, /\/api\/admin\/products/);
   assert.match(admin, /\/api\/admin\/inventory/);
-  assert.match(admin, /does not block or reserve customer checkouts/);
+  assert.match(html, /does not block or reserve customer checkouts/);
 });
