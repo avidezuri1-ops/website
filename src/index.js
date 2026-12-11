@@ -373,14 +373,16 @@ async function adminApi(request,env,url) {
   if(request.method==="POST" && url.pathname==="/api/admin/products") {
     if(!hasPermission(admin,"products.manage")) return fail("You do not have permission to manage products.",403);
     let body;try{body=await request.json()}catch{return fail("Invalid product details.");}
+    if(!body||typeof body!=="object"||Array.isArray(body))return fail("Invalid product details.");
     const name=safeText(body.name,100),category=safeText(body.category,20),slug=slugify(body.slug||name),description=safeText(body.description,2000),sku=safeText(body.sku,80)||null,imageUrl=safeText(body.image_url,500)||null;
     if(!name||!slug||!["budget","exclusive"].includes(category)) return fail("Enter a product name and a valid category.");
     if(imageUrl){try{const u=new URL(imageUrl);if(!["https:","http:"].includes(u.protocol))return fail("Product image must use HTTP or HTTPS.");}catch{return fail("Enter a valid product image URL.");}}
     if(body.prices===null||typeof body.prices!=="object"||Array.isArray(body.prices)) return fail("Enter a price for each bottle size.");
     const prices={};for(const size of SIZES){const value=Number(body.prices[size]);if(!Number.isSafeInteger(value)||value<1||value>1000000)return fail("All three sizes need a valid price in PKR.");prices[size]=value;}
     const active=body.active===false?0:1,featured=body.is_featured===true?1:0;
+    let inserted=null;
     try{
-      const inserted=await env.DB.prepare("INSERT INTO products (slug,name,category,active,sort_order,description,image_url,sku,is_featured) VALUES (?,?,?,?,COALESCE((SELECT MAX(sort_order)+1 FROM products),1),?,?,?,?) RETURNING id")
+      inserted=await env.DB.prepare("INSERT INTO products (slug,name,category,active,sort_order,description,image_url,sku,is_featured) VALUES (?,?,?,?,COALESCE((SELECT MAX(sort_order)+1 FROM products),1),?,?,?,?) RETURNING id")
         .bind(slug,name,category,active,description,imageUrl,sku,featured).first();
       const statements=[];
       for(const size of SIZES){
@@ -390,7 +392,7 @@ async function adminApi(request,env,url) {
       await env.DB.batch(statements);
       await writeAudit(env,admin,null,"product.created",{product_id:inserted.id,slug,category});
       return json({ok:true,id:inserted.id},201);
-    }catch(error){return fail("Could not create product. Check that its URL slug and SKU are unique.",409);}
+    }catch(error){if(inserted?.id)await env.DB.prepare("DELETE FROM products WHERE id=?").bind(inserted.id).run();return fail("Could not create product. Check that its URL slug and SKU are unique.",409);}
   }
   const productMatch=url.pathname.match(/^\/api\/admin\/products\/(\d+)$/);
   if(request.method==="PATCH" && productMatch) {
@@ -398,6 +400,7 @@ async function adminApi(request,env,url) {
     const id=Number(productMatch[1]),current=await env.DB.prepare("SELECT id,slug FROM products WHERE id=?").bind(id).first();
     if(!current)return fail("Product not found.",404);
     let body;try{body=await request.json()}catch{return fail("Invalid product update.");}
+    if(!body||typeof body!=="object"||Array.isArray(body))return fail("Invalid product update.");
     const updates=[],values=[];
     if(body.name!==undefined){const value=safeText(body.name,100);if(!value)return fail("Product name cannot be empty.");updates.push("name=?");values.push(value);}
     if(body.category!==undefined){if(!["budget","exclusive"].includes(body.category))return fail("Choose Budget or Exclusive.");updates.push("category=?");values.push(body.category);}
@@ -424,6 +427,7 @@ async function adminApi(request,env,url) {
     const product=await env.DB.prepare("SELECT id,name FROM products WHERE id=?").bind(productId).first();
     if(!product)return fail("Product not found.",404);
     let body;try{body=await request.json()}catch{return fail("Invalid stock adjustment.");}
+    if(!body||typeof body!=="object"||Array.isArray(body))return fail("Invalid stock adjustment.");
     const quantity=Number(body.available_quantity),threshold=Number(body.low_stock_threshold),reason=safeText(body.reason,40),reference=safeText(body.reference,120)||null;
     if(!Number.isSafeInteger(quantity)||quantity<0||quantity>100000||!Number.isSafeInteger(threshold)||threshold<0||threshold>100000)return fail("Enter valid non-negative stock and alert quantities.");
     if(!["restock","correction","damage","return","initial_count"].includes(reason))return fail("Choose a valid stock adjustment reason.");
