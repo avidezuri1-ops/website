@@ -31,3 +31,13 @@ The migration is additive. It adds product metadata, size-specific inventory, in
 - Keep production `website` Worker, `avidezuri-orders`, admin domain and existing orders untouched during development.
 - Do not enable inventory enforcement, new discounts or content publishing until their complete admin workflows and tests are ready.
 - Production database migrations, secrets, domain changes, Worker deployments and checkout changes require a separately approved release step.
+
+
+## Product and inventory admin (next implementation stage)
+
+The product/inventory admin stage adds authenticated catalogue read/create/update endpoints, editable name/category/description/image/SKU/featured/active fields, PKR prices for 30 ml / 50 ml / 100 ml, size-specific stock counts, low-stock thresholds and an immutable movement ledger.
+
+Important release boundary:
+- Inventory counts are currently administrative records only. Customer checkout does not reserve or reject stock in this stage.
+- Product edits are stored in D1. Public storefront catalogue synchronization and image upload/storage workflows are separate follow-up work.
+- The migration runner is manual and targets only `avidezuri-preview`; it requires the explicit `APPLY-PREVIEW` confirmation. It must never be pointed at production during this stage.
