@@ -40,9 +40,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 
     const loader=new THREE.TextureLoader();
     const specs=[
-      {src:"/images/de-marj.png",x:1.35,y:-.15,z:1,w:2.9,main:true},
-      {src:"/images/de-ignite-oud.png",x:3.55,y:-.65,z:-1.3,w:1.48,opacity:.84},
-      {src:"/images/de-summer-oud.png",x:4.65,y:-.78,z:-2.0,w:1.22,opacity:.72}
+      {src:"/images/de-marj.webp",x:1.35,y:-.15,z:1,w:2.9,main:true},
+      {src:"/images/de-ignite-oud.webp",x:3.55,y:-.65,z:-1.3,w:1.48,opacity:.84},
+      {src:"/images/de-summer-oud.webp",x:4.65,y:-.78,z:-2.0,w:1.22,opacity:.72}
     ];
     specs.forEach((spec,index)=>{
       loader.load(spec.src,(texture)=>{

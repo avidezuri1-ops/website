@@ -206,7 +206,7 @@ export default function SprayPreviewPage() {
         <canvas className="sp-canvas" ref={canvasRef} aria-hidden="true" />
         <div className="sp-bottle-col">
           <div className="sp-bottle-frame">
-            <img className="sp-bottle-img" src={`/images/${product.slug}.png`} alt="Avidezuri perfume bottle" />
+            <img className="sp-bottle-img" src={`/images/${product.slug}.webp`} alt="Avidezuri perfume bottle" />
             <span className="sp-nozzle" ref={nozzleRef} />
             <button className="sp-pump" type="button" onClick={spray}>✦ &nbsp; SPRAY HERE</button>
           </div>
