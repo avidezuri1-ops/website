@@ -12,7 +12,36 @@
   <div class="analytics-grid"><section class="analytics-card"><div class="analytics-card-head"><div><h3>Revenue trend</h3><p class="muted">Sales value by selected interval</p></div></div><div id="analyticsChart" class="analytics-chart"><p class="empty">No data yet.</p></div></section>
   <section class="analytics-card"><div class="analytics-card-head"><div><h3>Best-selling products</h3><p class="muted">Ranked by units sold</p></div></div><div class="tablewrap"><table><thead><tr><th>Product</th><th>Units</th><th>Revenue</th></tr></thead><tbody id="analyticsProducts"><tr><td colspan="3" class="empty">Loading…</td></tr></tbody></table></div></section></div>
 </section>
+<section id="productsPanel" class="panel protected" hidden>
+  <div class="panelhead"><div><p class="eyebrow">CATALOGUE MANAGEMENT</p><h2>Products</h2><p class="muted">Manage perfume names, categories, visibility, images and all three size prices.</p></div><button id="newProduct" class="btn" type="button">+ Add product</button></div>
+  <div id="productEditor" class="product-editor" hidden>
+    <form id="productForm">
+      <input id="productId" type="hidden">
+      <div class="product-form-grid">
+        <label>Product name<input id="productName" maxlength="100" required></label>
+        <label>Category<select id="productCategory"><option value="budget">Budget</option><option value="exclusive">Exclusive</option></select></label>
+        <label>SKU (optional)<input id="productSku" maxlength="80"></label>
+        <label>Image URL (optional)<input id="productImage" type="url" maxlength="500" placeholder="https://…"></label>
+        <label class="wide">Description<textarea id="productDescription" rows="3" maxlength="2000"></textarea></label>
+        <label>30 ml price (PKR)<input id="price30" type="number" min="1" max="1000000" required></label>
+        <label>50 ml price (PKR)<input id="price50" type="number" min="1" max="1000000" required></label>
+        <label>100 ml price (PKR)<input id="price100" type="number" min="1" max="1000000" required></label>
+        <label class="checkline"><input id="productActive" type="checkbox" checked> Active on storefront</label>
+        <label class="checkline"><input id="productFeatured" type="checkbox"> Featured product</label>
+      </div>
+      <div class="product-form-actions"><button class="btn" type="submit">Save product</button><button id="cancelProduct" class="btn secondary" type="button">Cancel</button></div>
+    </form>
+  </div>
+  <div class="filters"><input id="productSearch" type="search" placeholder="Search products…" aria-label="Search products"><button id="refreshProducts" class="btn secondary" type="button">↻ Refresh</button></div>
+  <div class="tablewrap"><table><thead><tr><th>Product</th><th>Category</th><th>30 ml</th><th>50 ml</th><th>100 ml</th><th>Status</th><th></th></tr></thead><tbody id="productRows"><tr><td colspan="7" class="empty">Loading catalogue…</td></tr></tbody></table></div>
+</section>
+<section id="inventoryPanel" class="panel protected" hidden>
+  <div class="panelhead"><div><p class="eyebrow">STOCK CONTROL</p><h2>Inventory by bottle size</h2><p class="muted">Record stock counts and adjustments with an audit trail.</p></div><button id="refreshInventory" class="btn secondary" type="button">↻ Refresh</button></div>
+  <p class="inventory-warning">Stock tracking is currently an admin record only. It does not block or reserve customer checkouts yet; checkout enforcement will be a separate tested release.</p>
+  <div class="tablewrap"><table><thead><tr><th>Product / size</th><th>Available</th><th>Low-stock alert</th><th>Reason</th><th></th></tr></thead><tbody id="inventoryRows"><tr><td colspan="5" class="empty">Loading stock…</td></tr></tbody></table></div>
+  <h3 class="inventory-history-title">Recent stock movements</h3><div class="tablewrap"><table><thead><tr><th>Product</th><th>Size</th><th>Change</th><th>Reason</th><th>By</th><th>Date</th></tr></thead><tbody id="inventoryMovements"><tr><td colspan="6" class="empty">Loading history…</td></tr></tbody></table></div>
+</section>
 <section class="panel protected" hidden><div class="panelhead"><div><h2>Order management</h2><p class="muted">Search by order number, customer phone or name.</p></div><span id="shown" class="muted"></span></div><div class="filters"><input id="search" type="search" placeholder="Search orders…" aria-label="Search orders"><select id="status" aria-label="Filter by status"><option value="">All statuses</option><option>Pending</option><option>Confirmed</option><option>Packed</option><option>Shipped</option><option>Delivered</option><option>Cancelled</option></select><button id="export" class="btn secondary">Export CSV</button></div>
 <div class="tablewrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Area</th><th>Total</th><th>Status</th><th>Date</th><th></th></tr></thead><tbody id="orders"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody></table></div><p class="footnote">Showing up to 100 most recent matching orders.</p></section>
 <section class="panel protected" hidden><div class="panelhead"><div><h2>Order details</h2><p class="muted">Select “View” on an order to see its items and status history.</p></div></div><div id="detail" class="detail empty">No order selected.</div></section>
-<footer>Avidezuri secure admin · Customer data is confidential.</footer></main><script src="/admin/admin.js" defer></script><script src="/admin/analytics.js" defer></script></body></html>
+<footer>Avidezuri secure admin · Customer data is confidential.</footer></main><script src="/admin/admin.js" defer></script><script src="/admin/analytics.js" defer></script><script src="/admin/products.js" defer></script></body></html>
