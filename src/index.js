@@ -360,12 +360,12 @@ async function adminApi(request,env,url) {
     const result=await env.DB.prepare(
       "SELECT p.id,p.slug,p.name,p.category,p.active,p.sort_order,p.description,p.image_url,p.sku,p.is_featured,p.track_inventory,pp.size_ml,pp.price_pkr,COALESCE(il.available_quantity,0) AS available_quantity,COALESCE(il.reserved_quantity,0) AS reserved_quantity,COALESCE(il.low_stock_threshold,5) AS low_stock_threshold FROM products p LEFT JOIN product_prices pp ON pp.product_id=p.id LEFT JOIN inventory_levels il ON il.product_id=p.id AND il.size_ml=pp.size_ml ORDER BY p.sort_order,p.name,pp.size_ml"
     ).all();
-    const map=new Map();
+    const map=new Map(),canReadInventory=hasPermission(admin,"inventory.read");
     for(const row of result.results||[]) {
       if(!map.has(row.id)) map.set(row.id,{id:row.id,slug:row.slug,name:row.name,category:row.category,active:row.active,sort_order:row.sort_order,description:row.description||"",image_url:row.image_url||"",sku:row.sku||"",is_featured:row.is_featured===1,track_inventory:row.track_inventory===1,prices:{},inventory:{}});
       if(row.size_ml!==null) {
         map.get(row.id).prices[row.size_ml]=Number(row.price_pkr);
-        map.get(row.id).inventory[row.size_ml]={available_quantity:Number(row.available_quantity),reserved_quantity:Number(row.reserved_quantity),low_stock_threshold:Number(row.low_stock_threshold)};
+        if(canReadInventory)map.get(row.id).inventory[row.size_ml]={available_quantity:Number(row.available_quantity),reserved_quantity:Number(row.reserved_quantity),low_stock_threshold:Number(row.low_stock_threshold)};
       }
     }
     return json({products:[...map.values()]});
