@@ -380,7 +380,7 @@ async function adminApi(request,env,url) {
     const prices={};for(const size of SIZES){const value=Number(body.prices[size]);if(!Number.isSafeInteger(value)||value<1||value>1000000)return fail("All three sizes need a valid price in PKR.");prices[size]=value;}
     const active=body.active===false?0:1,featured=body.is_featured===true?1:0;
     try{
-      const inserted=await env.DB.prepare("INSERT INTO products (slug,name,category,active,sort_order,description,image_url,sku,is_featured) VALUES (?,?,?,?,COALESCE((SELECT MAX(sort_order)+1 FROM products),1),?,?,?,?,?) RETURNING id")
+      const inserted=await env.DB.prepare("INSERT INTO products (slug,name,category,active,sort_order,description,image_url,sku,is_featured) VALUES (?,?,?,?,COALESCE((SELECT MAX(sort_order)+1 FROM products),1),?,?,?,?) RETURNING id")
         .bind(slug,name,category,active,description,imageUrl,sku,featured).first();
       const statements=[];
       for(const size of SIZES){
