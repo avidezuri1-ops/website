@@ -16,6 +16,9 @@ $("cancelProduct").onclick=function(){$("productEditor").hidden=true};
 $("refreshProducts").onclick=loadProducts;
 $("refreshInventory").onclick=loadProducts;
 $("productSearch").oninput=renderProducts;
-async function init(){try{var session=await api("/api/admin/session");csrf=session.csrf||"";var permissions=session.permissions||[];canManageProducts=session.role==="super_admin"||permissions.includes("products.read");canManageInventory=session.role==="super_admin"||permissions.includes("inventory.read");if(canManageProducts)$("productsPanel").hidden=false;if(canManageInventory)$("inventoryPanel").hidden=false;if(session.role==="super_admin"||permissions.includes("products.manage"))$("newProduct").hidden=false;else $("newProduct").hidden=true;if(!canManageProducts)$("productsPanel").hidden=true;await loadProducts()}catch(_){}}
+var sessionApplied=false;
+async function applySession(session){csrf=session.csrf||"";var permissions=session.permissions||[];canManageProducts=session.role==="super_admin"||permissions.includes("products.read");canManageInventory=session.role==="super_admin"||permissions.includes("inventory.read");$("productsPanel").hidden=!canManageProducts;$("inventoryPanel").hidden=!canManageInventory;$("newProduct").hidden=!(session.role==="super_admin"||permissions.includes("products.manage"));if(canManageProducts||canManageInventory){sessionApplied=true;await loadProducts()}}
+document.addEventListener("avz:session",function(event){if(event.detail)applySession(event.detail)});
+async function init(){try{var session=await api("/api/admin/session");await applySession(session)}catch(_){}}
 init();
 })();
