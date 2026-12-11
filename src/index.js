@@ -356,7 +356,7 @@ async function adminApi(request,env,url) {
     return json({orders:result.results||[]});
   }
   if(request.method==="GET" && url.pathname==="/api/admin/products") {
-    if(!hasPermission(admin,"products.read")) return fail("You do not have permission to view products.",403);
+    if(!hasPermission(admin,"products.read")&&!hasPermission(admin,"inventory.read")) return fail("You do not have permission to view products or inventory.",403);
     const result=await env.DB.prepare(
       "SELECT p.id,p.slug,p.name,p.category,p.active,p.sort_order,p.description,p.image_url,p.sku,p.is_featured,p.track_inventory,pp.size_ml,pp.price_pkr,COALESCE(il.available_quantity,0) AS available_quantity,COALESCE(il.reserved_quantity,0) AS reserved_quantity,COALESCE(il.low_stock_threshold,5) AS low_stock_threshold FROM products p LEFT JOIN product_prices pp ON pp.product_id=p.id LEFT JOIN inventory_levels il ON il.product_id=p.id AND il.size_ml=pp.size_ml ORDER BY p.sort_order,p.name,pp.size_ml"
     ).all();
@@ -406,6 +406,7 @@ async function adminApi(request,env,url) {
     if(body.image_url!==undefined){const value=safeText(body.image_url,500);if(value){try{const u=new URL(value);if(!["https:","http:"].includes(u.protocol))return fail("Product image must use HTTP or HTTPS.");}catch{return fail("Enter a valid product image URL.");}}updates.push("image_url=?");values.push(value||null);}
     if(body.sku!==undefined){updates.push("sku=?");values.push(safeText(body.sku,80)||null);}
     if(body.is_featured!==undefined){if(typeof body.is_featured!=="boolean")return fail("Invalid featured setting.");updates.push("is_featured=?");values.push(body.is_featured?1:0);}
+    if(body.sku!==undefined){const candidate=safeText(body.sku,80);if(candidate){const duplicate=await env.DB.prepare("SELECT id FROM products WHERE sku=? AND id<>?").bind(candidate,id).first();if(duplicate)return fail("That SKU is already assigned to another product.",409);}}
     if(body.prices!==undefined){
       if(!body.prices||typeof body.prices!=="object"||Array.isArray(body.prices))return fail("Invalid product prices.");
       const statements=[];
