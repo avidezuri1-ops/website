@@ -355,6 +355,92 @@ async function adminApi(request,env,url) {
     const result=await env.DB.prepare(sql).bind(...values).all();
     return json({orders:result.results||[]});
   }
+  if(request.method==="GET" && url.pathname==="/api/admin/products") {
+    if(!hasPermission(admin,"products.read")) return fail("You do not have permission to view products.",403);
+    const result=await env.DB.prepare(
+      "SELECT p.id,p.slug,p.name,p.category,p.active,p.sort_order,p.description,p.image_url,p.sku,p.is_featured,p.track_inventory,pp.size_ml,pp.price_pkr,COALESCE(il.available_quantity,0) AS available_quantity,COALESCE(il.reserved_quantity,0) AS reserved_quantity,COALESCE(il.low_stock_threshold,5) AS low_stock_threshold FROM products p LEFT JOIN product_prices pp ON pp.product_id=p.id LEFT JOIN inventory_levels il ON il.product_id=p.id AND il.size_ml=pp.size_ml ORDER BY p.sort_order,p.name,pp.size_ml"
+    ).all();
+    const map=new Map();
+    for(const row of result.results||[]) {
+      if(!map.has(row.id)) map.set(row.id,{id:row.id,slug:row.slug,name:row.name,category:row.category,active:row.active,sort_order:row.sort_order,description:row.description||"",image_url:row.image_url||"",sku:row.sku||"",is_featured:row.is_featured===1,track_inventory:row.track_inventory===1,prices:{},inventory:{}});
+      if(row.size_ml!==null) {
+        map.get(row.id).prices[row.size_ml]=Number(row.price_pkr);
+        map.get(row.id).inventory[row.size_ml]={available_quantity:Number(row.available_quantity),reserved_quantity:Number(row.reserved_quantity),low_stock_threshold:Number(row.low_stock_threshold)};
+      }
+    }
+    return json({products:[...map.values()]});
+  }
+  if(request.method==="POST" && url.pathname==="/api/admin/products") {
+    if(!hasPermission(admin,"products.manage")) return fail("You do not have permission to manage products.",403);
+    let body;try{body=await request.json()}catch{return fail("Invalid product details.");}
+    const name=safeText(body.name,100),category=safeText(body.category,20),slug=slugify(body.slug||name),description=safeText(body.description,2000),sku=safeText(body.sku,80)||null,imageUrl=safeText(body.image_url,500)||null;
+    if(!name||!slug||!["budget","exclusive"].includes(category)) return fail("Enter a product name and a valid category.");
+    if(imageUrl){try{const u=new URL(imageUrl);if(!["https:","http:"].includes(u.protocol))return fail("Product image must use HTTP or HTTPS.");}catch{return fail("Enter a valid product image URL.");}}
+    if(body.prices===null||typeof body.prices!=="object"||Array.isArray(body.prices)) return fail("Enter a price for each bottle size.");
+    const prices={};for(const size of SIZES){const value=Number(body.prices[size]);if(!Number.isSafeInteger(value)||value<1||value>1000000)return fail("All three sizes need a valid price in PKR.");prices[size]=value;}
+    const active=body.active===false?0:1,featured=body.is_featured===true?1:0;
+    try{
+      const inserted=await env.DB.prepare("INSERT INTO products (slug,name,category,active,sort_order,description,image_url,sku,is_featured) VALUES (?,?,?,?,COALESCE((SELECT MAX(sort_order)+1 FROM products),1),?,?,?,?,?) RETURNING id")
+        .bind(slug,name,category,active,description,imageUrl,sku,featured).first();
+      const statements=[];
+      for(const size of SIZES){
+        statements.push(env.DB.prepare("INSERT INTO product_prices (product_id,size_ml,price_pkr) VALUES (?,?,?)").bind(inserted.id,size,prices[size]));
+        statements.push(env.DB.prepare("INSERT OR IGNORE INTO inventory_levels (product_id,size_ml,available_quantity,reserved_quantity,low_stock_threshold) VALUES (?,?,0,0,5)").bind(inserted.id,size));
+      }
+      await env.DB.batch(statements);
+      await writeAudit(env,admin,null,"product.created",{product_id:inserted.id,slug,category});
+      return json({ok:true,id:inserted.id},201);
+    }catch(error){return fail("Could not create product. Check that its URL slug and SKU are unique.",409);}
+  }
+  const productMatch=url.pathname.match(/^\/api\/admin\/products\/(\d+)$/);
+  if(request.method==="PATCH" && productMatch) {
+    if(!hasPermission(admin,"products.manage")) return fail("You do not have permission to manage products.",403);
+    const id=Number(productMatch[1]),current=await env.DB.prepare("SELECT id,slug FROM products WHERE id=?").bind(id).first();
+    if(!current)return fail("Product not found.",404);
+    let body;try{body=await request.json()}catch{return fail("Invalid product update.");}
+    const updates=[],values=[];
+    if(body.name!==undefined){const value=safeText(body.name,100);if(!value)return fail("Product name cannot be empty.");updates.push("name=?");values.push(value);}
+    if(body.category!==undefined){if(!["budget","exclusive"].includes(body.category))return fail("Choose Budget or Exclusive.");updates.push("category=?");values.push(body.category);}
+    if(body.active!==undefined){if(typeof body.active!=="boolean")return fail("Invalid product status.");updates.push("active=?");values.push(body.active?1:0);}
+    if(body.description!==undefined){updates.push("description=?");values.push(safeText(body.description,2000));}
+    if(body.image_url!==undefined){const value=safeText(body.image_url,500);if(value){try{const u=new URL(value);if(!["https:","http:"].includes(u.protocol))return fail("Product image must use HTTP or HTTPS.");}catch{return fail("Enter a valid product image URL.");}}updates.push("image_url=?");values.push(value||null);}
+    if(body.sku!==undefined){updates.push("sku=?");values.push(safeText(body.sku,80)||null);}
+    if(body.is_featured!==undefined){if(typeof body.is_featured!=="boolean")return fail("Invalid featured setting.");updates.push("is_featured=?");values.push(body.is_featured?1:0);}
+    if(body.prices!==undefined){
+      if(!body.prices||typeof body.prices!=="object"||Array.isArray(body.prices))return fail("Invalid product prices.");
+      const statements=[];
+      for(const size of SIZES){const value=Number(body.prices[size]);if(!Number.isSafeInteger(value)||value<1||value>1000000)return fail("All three sizes need a valid price in PKR.");statements.push(env.DB.prepare("INSERT INTO product_prices (product_id,size_ml,price_pkr) VALUES (?,?,?) ON CONFLICT(product_id,size_ml) DO UPDATE SET price_pkr=excluded.price_pkr").bind(id,size,value));}
+      await env.DB.batch(statements);
+    }
+    if(updates.length){updates.push("updated_at=CURRENT_TIMESTAMP");values.push(id);try{await env.DB.prepare("UPDATE products SET "+updates.join(",")+" WHERE id=?").bind(...values).run();}catch{return fail("Could not save product. Check that the SKU is unique.",409);}}
+    await writeAudit(env,admin,null,"product.updated",{product_id:id,fields:Object.keys(body)});
+    return json({ok:true});
+  }
+  if(request.method==="POST" && url.pathname.match(/^\/api\/admin\/inventory\/\d+\/\d+$/)) {
+    if(!hasPermission(admin,"inventory.manage")) return fail("You do not have permission to manage inventory.",403);
+    const match=url.pathname.match(/^\/api\/admin\/inventory\/(\d+)\/(\d+)$/),productId=Number(match[1]),size=Number(match[2]);
+    if(!SIZES.has(size))return fail("Choose a valid bottle size.");
+    const product=await env.DB.prepare("SELECT id,name FROM products WHERE id=?").bind(productId).first();
+    if(!product)return fail("Product not found.",404);
+    let body;try{body=await request.json()}catch{return fail("Invalid stock adjustment.");}
+    const quantity=Number(body.available_quantity),threshold=Number(body.low_stock_threshold),reason=safeText(body.reason,40),reference=safeText(body.reference,120)||null;
+    if(!Number.isSafeInteger(quantity)||quantity<0||quantity>100000||!Number.isSafeInteger(threshold)||threshold<0||threshold>100000)return fail("Enter valid non-negative stock and alert quantities.");
+    if(!["restock","correction","damage","return","initial_count"].includes(reason))return fail("Choose a valid stock adjustment reason.");
+    const current=await env.DB.prepare("SELECT available_quantity,reserved_quantity FROM inventory_levels WHERE product_id=? AND size_ml=?").bind(productId,size).first();
+    const oldQuantity=Number(current?.available_quantity||0),reserved=Number(current?.reserved_quantity||0),change=quantity-oldQuantity;
+    if(quantity<reserved)return fail("Available stock cannot be lower than stock already reserved.",409);
+    const statements=[env.DB.prepare("INSERT INTO inventory_levels (product_id,size_ml,available_quantity,reserved_quantity,low_stock_threshold,updated_at) VALUES (?,?,?,0,?,CURRENT_TIMESTAMP) ON CONFLICT(product_id,size_ml) DO UPDATE SET available_quantity=excluded.available_quantity,low_stock_threshold=excluded.low_stock_threshold,updated_at=CURRENT_TIMESTAMP").bind(productId,size,quantity,threshold)];
+    if(change!==0)statements.push(env.DB.prepare("INSERT INTO inventory_movements (product_id,size_ml,quantity_change,reason,reference,changed_by_admin_id) VALUES (?,?,?,?,?,?)").bind(productId,size,change,reason,reference,admin.id));
+    await env.DB.batch(statements);
+    await writeAudit(env,admin,null,"inventory.adjusted",{product_id:productId,size_ml:size,quantity_change:change,reason});
+    return json({ok:true,available_quantity:quantity,quantity_change:change});
+  }
+  if(request.method==="GET" && url.pathname==="/api/admin/inventory/movements") {
+    if(!hasPermission(admin,"inventory.read"))return fail("You do not have permission to view inventory.",403);
+    const productId=Number(url.searchParams.get("product_id"))||0;
+    const result=await env.DB.prepare("SELECT m.id,m.product_id,p.name AS product_name,m.size_ml,m.quantity_change,m.reason,m.reference,m.created_at,a.display_name AS changed_by FROM inventory_movements m JOIN products p ON p.id=m.product_id LEFT JOIN admin_users a ON a.id=m.changed_by_admin_id WHERE (?=0 OR m.product_id=?) ORDER BY m.created_at DESC,m.id DESC LIMIT 100").bind(productId,productId).all();
+    return json({movements:result.results||[]});
+  }
   if(request.method==="GET" && url.pathname==="/api/admin/catalog") {
     if(!hasPermission(admin,"orders.update"))return fail("You do not have permission to edit orders.",403);
     const result=await env.DB.prepare("SELECT p.slug,p.name,pp.size_ml,pp.price_pkr FROM products p JOIN product_prices pp ON pp.product_id=p.id WHERE p.active=1 ORDER BY p.sort_order,p.name,pp.size_ml").all();
