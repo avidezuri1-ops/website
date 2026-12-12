@@ -342,6 +342,37 @@ async function adminApi(request,env,url) {
     ).bind(start,end).all();
     return json({start,end,period,totals:totals||{},trend:trend.results||[],top_products:products.results||[]});
   }
+  if(request.method==="GET" && url.pathname==="/api/admin/customers") {
+    if(!hasPermission(admin,"customers.read")) return fail("You do not have permission to view customers.",403);
+    const q=safeText(url.searchParams.get("q"),100);
+    const limit=Math.min(Math.max(Number(url.searchParams.get("limit"))||100,1),200);
+    const where=q?"WHERE customer_name LIKE ? OR phone LIKE ?":"";
+    const values=q?["%"+q+"%","%"+q+"%",limit]:[limit];
+    const result=await env.DB.prepare(
+      "SELECT phone, MAX(customer_name) AS customer_name, COUNT(*) AS order_count, COALESCE(SUM(CASE WHEN status!='Cancelled' THEN total_pkr ELSE 0 END),0) AS lifetime_spend_pkr, MAX(created_at) AS last_order_at FROM orders "+where+" GROUP BY phone ORDER BY last_order_at DESC LIMIT ?"
+    ).bind(...values).all();
+    return json({customers:result.results||[]});
+  }
+  const customerMatch=url.pathname.match(/^\\/api\\/admin\\/customers\\/(.+)$/);
+  if(request.method==="GET" && customerMatch) {
+    if(!hasPermission(admin,"customers.read")) return fail("You do not have permission to view customers.",403);
+    let phone;try{phone=decodeURIComponent(customerMatch[1]);}catch{return fail("Invalid customer phone.",400);}
+    phone=safeText(phone,30);
+    if(!phone || phone.replace(/\\D/g,"").length<7) return fail("Invalid customer phone.",400);
+    const [ordersResult,addressesResult]=await Promise.all([
+      env.DB.prepare("SELECT id,order_number,city,area,address,subtotal_pkr,delivery_fee_pkr,total_pkr,status,created_at FROM orders WHERE phone=? ORDER BY created_at DESC LIMIT 100").bind(phone).all(),
+      env.DB.prepare("SELECT city,area,address,MAX(created_at) AS last_used,COUNT(*) AS uses FROM orders WHERE phone=? GROUP BY city,area,address ORDER BY last_used DESC LIMIT 30").bind(phone).all()
+    ]);
+    const orders=ordersResult.results||[];
+    if(!orders.length) return fail("Customer not found.",404);
+    const ids=orders.map(o=>Number(o.id));
+    const items=[];
+    for(const id of ids) {
+      const rows=await env.DB.prepare("SELECT product_name,size_ml,quantity,line_total_pkr FROM order_items WHERE order_id=? ORDER BY id").bind(id).all();
+      items.push({order_id:id,items:rows.results||[]});
+    }
+    return json({customer:{phone,customer_name:orders[0].customer_name},orders,addresses:addressesResult.results||[],items});
+  }
   if(request.method==="GET" && url.pathname==="/api/admin/orders") {
     if(!hasPermission(admin,"orders.read")) return fail("You do not have permission to view orders.",403);
     const q=safeText(url.searchParams.get("q"),100),status=safeText(url.searchParams.get("status"),20);
