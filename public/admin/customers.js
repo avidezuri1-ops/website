@@ -20,6 +20,6 @@ async function loadDetail(phone){
  box.innerHTML='<h3>'+esc(c.customer_name)+'</h3><div class="detailgrid"><p><b>Phone:</b> '+esc(c.phone)+'</p><p><b>Total orders:</b> '+(d.orders||[]).length+'</p></div><h3>Previously used delivery addresses</h3><div class="customer-addresses">'+(addresses||'<p class="empty">No saved addresses yet.</p>')+'</div><h3>Order history</h3>'+(orders||'<p class="empty">No orders found.</p>');
  }catch(e){box.innerHTML='<p class="empty">'+esc(e.message)+'</p>'}
 }
-function init(){if(!$("customersPanel"))return;$("refreshCustomers").onclick=loadCustomers;$("customerSearch").oninput=function(){clearTimeout(timer);timer=setTimeout(loadCustomers,250)};loadCustomers()}
+function init(){if(!$("customersPanel"))return;$("refreshCustomers").onclick=loadCustomers;$("customerSearch").oninput=function(){clearTimeout(timer);timer=setTimeout(loadCustomers,250)};document.addEventListener("avz:session",function(){loadCustomers()})}
 document.addEventListener("DOMContentLoaded",init);
 })();
