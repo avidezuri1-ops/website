@@ -353,14 +353,14 @@ async function adminApi(request,env,url) {
     ).bind(...values).all();
     return json({customers:result.results||[]});
   }
-  const customerMatch=url.pathname.match(/^\\/api\\/admin\\/customers\\/(.+)$/);
+  const customerMatch=url.pathname.match(/^\/api\/admin\/customers\/(.+)$/);
   if(request.method==="GET" && customerMatch) {
     if(!hasPermission(admin,"customers.read")) return fail("You do not have permission to view customers.",403);
     let phone;try{phone=decodeURIComponent(customerMatch[1]);}catch{return fail("Invalid customer phone.",400);}
     phone=safeText(phone,30);
-    if(!phone || phone.replace(/\\D/g,"").length<7) return fail("Invalid customer phone.",400);
+    if(!phone || phone.replace(/\D/g,"").length<7) return fail("Invalid customer phone.",400);
     const [ordersResult,addressesResult]=await Promise.all([
-      env.DB.prepare("SELECT id,order_number,city,area,address,subtotal_pkr,delivery_fee_pkr,total_pkr,status,created_at FROM orders WHERE phone=? ORDER BY created_at DESC LIMIT 100").bind(phone).all(),
+      env.DB.prepare("SELECT id,order_number,customer_name,city,area,address,subtotal_pkr,delivery_fee_pkr,total_pkr,status,created_at FROM orders WHERE phone=? ORDER BY created_at DESC LIMIT 100").bind(phone).all(),
       env.DB.prepare("SELECT city,area,address,MAX(created_at) AS last_used,COUNT(*) AS uses FROM orders WHERE phone=? GROUP BY city,area,address ORDER BY last_used DESC LIMIT 30").bind(phone).all()
     ]);
     const orders=ordersResult.results||[];
