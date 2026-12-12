@@ -207,3 +207,16 @@ footer{padding:28px 0 42px;letter-spacing:.035em}
 .stock-reason{min-width:125px}
 @media(max-width:760px){.product-form-grid{grid-template-columns:1fr 1fr}.product-form-grid .wide{grid-column:1/-1}}
 @media(max-width:480px){.product-form-grid{grid-template-columns:1fr}.product-form-grid .wide{grid-column:auto}.product-form-actions{display:grid}.product-form-actions .btn{width:100%}}
+
+/* Customer management */
+.customer-detail{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.customer-detail h3{font:500 1rem var(--sans);margin:20px 0 10px}
+.customer-addresses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.customer-address{padding:13px;border:1px solid var(--line);background:#fffdf9;font:400 .86rem var(--sans)}
+.customer-address strong,.customer-address span{display:block}
+.customer-address span{color:var(--muted);margin-top:4px}
+.customer-order{padding:14px 0;border-bottom:1px solid var(--line)}
+.customer-order-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:500 .86rem var(--sans)}
+.customer-order small{color:var(--muted)}
+.customer-order ul{margin:8px 0 0;padding-left:20px;font:400 .84rem var(--sans)}
+@media(max-width:600px){.customer-addresses{grid-template-columns:1fr}}
