@@ -20,10 +20,14 @@ test("inventory adjustments validate quantities and record movement history", ()
   assert.match(worker, /quantity<reserved/);
 });
 
-test("admin UI exposes product editing and size-specific inventory without checkout enforcement", () => {
+test("admin UI exposes opt-in product stock tracking and low-stock alerts", () => {
   assert.match(html, /id="productsPanel"/);
   assert.match(html, /id="inventoryPanel"/);
   assert.match(admin, /\/api\/admin\/products/);
   assert.match(admin, /\/api\/admin\/inventory/);
-  assert.match(html, /does not block or reserve customer checkouts/);
+  assert.match(html, /id="productTrackInventory"/);
+  assert.match(html, /id="inventoryAlerts"/);
+  assert.match(html, /Tracking is opt-in per product/);
+  assert.match(admin, /track_inventory:\$\("productTrackInventory"\)\.checked/);
+  assert.match(worker, /active order reservations/);
 });

@@ -285,3 +285,5 @@ footer{padding:28px 0 42px;letter-spacing:.035em}
  .topright a{font-size:.7rem}
 }
 @media(prefers-reduced-motion:reduce){.nav-item{transition:none}}
+
+.inventory-alert{border:1px solid #d7a7a0;background:#fff3f0;color:#71372f;border-radius:12px;padding:14px 18px;margin:12px 0}.inventory-alert ul{margin:8px 0 0;padding-left:20px}.inventory-ok{border:1px solid #c8d8ca;background:#f2f7f1;color:#355b3a;border-radius:12px;padding:14px 18px;margin:12px 0}
