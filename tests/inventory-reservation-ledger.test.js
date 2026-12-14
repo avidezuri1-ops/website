@@ -18,4 +18,5 @@ test("reservation lifecycle releases cancellations and commits fulfilment exactl
   assert.match(migration, /OLD\.status='Cancelled' AND NEW\.status IN \('Pending','Confirmed','Packed'\)/);
   assert.match(migration, /OLD\.status IN \('Pending','Confirmed','Packed'\) AND NEW\.status IN \('Shipped','Delivered'\)/);
   assert.match(migration, /INSERT INTO inventory_movements/);
+  assert.match(migration, /trg_cancelled_order_no_direct_fulfil/);
 });
