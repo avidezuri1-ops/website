@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 const worker=await readFile(new URL("../src/index.js",import.meta.url),"utf8");
 const admin=await readFile(new URL("../public/admin/discounts.js",import.meta.url),"utf8");
 const storefront=await readFile(new URL("../next-app/app/Storefront.tsx",import.meta.url),"utf8");
+const previewApi=await readFile(new URL("../next-app/app/api/orders/route.ts",import.meta.url),"utf8");
 const html=await readFile(new URL("../public/admin/index.html",import.meta.url),"utf8");
 const migration=await readFile(new URL("../migrations/0006_store_management_foundation.sql",import.meta.url),"utf8");
 test("discount manager uses the existing additive discount and redemption schema",()=>{
@@ -49,4 +50,13 @@ test("storefront submits promo codes and explains best-of-two checkout pricing",
  assert.match(storefront,/promo_code: promoCode.trim\(\)/);
  assert.match(storefront,/Promo code/);
  assert.match(storefront,/Discounts never combine/);
+});
+
+test("isolated Next.js checkout validates and redeems the same non-stacking promo rules",()=>{
+ assert.match(previewApi,/FROM discounts WHERE code=/);
+ assert.match(previewApi,/promoSavings > christmasSavings/);
+ assert.match(previewApi,/UPDATE discounts SET usage_count=usage_count\+1/);
+ assert.match(previewApi,/INSERT INTO discount_redemptions/);
+ assert.match(previewApi,/Discounts cannot be combined/);
+ assert.match(previewApi,/bundle rule that is not supported at checkout yet/);
 });
