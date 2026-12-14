@@ -30,3 +30,22 @@ test("discount UI warns checkout integration is separate and preserves Christmas
  assert.match(admin,/\/api\/admin\/discounts/);
  assert.match(worker,/Apply Christmas bundle pricing on the server/);
 });
+
+
+test("checkout promo integration is server-authoritative and never stacks discounts",()=>{
+ assert.match(worker,/promo_code/);
+ assert.match(worker,/promoSavings > christmasSavings/);
+ assert.match(worker,/Discounts cannot be combined/);
+ assert.match(worker,/usage_count=usage_count\+1/);
+ assert.match(worker,/INSERT INTO discount_redemptions/);
+ assert.match(worker,/discount_type === "percentage"/);
+ assert.match(worker,/discount_type === "fixed_amount"/);
+ assert.match(worker,/bundle rule that is not supported at checkout yet/);
+ assert.match(worker,/promo_not_applied_reason/);
+});
+test("storefront submits promo codes and explains best-of-two checkout pricing",()=>{
+ assert.match(store,/const \[promoCode, setPromoCode\] = useState/);
+ assert.match(store,/promo_code: promoCode.trim\(\)/);
+ assert.match(store,/Promo code/);
+ assert.match(store,/Discounts never combine/);
+});
