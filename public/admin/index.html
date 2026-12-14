@@ -40,7 +40,7 @@
   <div class="panelhead"><div><p class="eyebrow">STOCK CONTROL</p><h2>Inventory by bottle size</h2><p class="muted">Record stock counts and adjustments with an audit trail.</p></div><button id="refreshInventory" class="btn secondary" type="button">↻ Refresh</button></div>
   <p class="inventory-warning">Tracked variants reserve stock for new orders, release it on cancellation, and deduct it when shipped. Sellable stock = on-hand stock minus reservations. Tracking is opt-in per product.</p>
   <div id="inventoryAlerts" class="inventory-alerts" aria-live="polite"></div>
-  <div class="tablewrap"><table><thead><tr><th>Product / size</th><th>Available</th><th>Low-stock alert</th><th>Reason</th><th></th></tr></thead><tbody id="inventoryRows"><tr><td colspan="5" class="empty">Loading stock…</td></tr></tbody></table></div>
+  <div class="tablewrap"><table><thead><tr><th>Product / size</th><th>On hand</th><th>Reserved / sellable</th><th>Low-stock threshold</th><th>Reason</th><th></th></tr></thead><tbody id="inventoryRows"><tr><td colspan="5" class="empty">Loading stock…</td></tr></tbody></table></div>
   <h3 class="inventory-history-title">Recent stock movements</h3><div class="tablewrap"><table><thead><tr><th>Product</th><th>Size</th><th>Change</th><th>Reason</th><th>By</th><th>Date</th></tr></thead><tbody id="inventoryMovements"><tr><td colspan="6" class="empty">Loading history…</td></tr></tbody></table></div>
 </section>
 <section id="customersPanel" class="panel protected" data-view="customers" hidden>
