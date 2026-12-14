@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - migrations/0008_automatic_inventory_reservations.sql
+      - .github/workflows/apply-inventory-preview-migration.yml
 
 permissions:
   contents: read
