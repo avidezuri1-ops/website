@@ -411,11 +411,11 @@ async function adminApi(request,env,url) {
     if(imageUrl){try{const u=new URL(imageUrl);if(!["https:","http:"].includes(u.protocol))return fail("Product image must use HTTP or HTTPS.");}catch{return fail("Enter a valid product image URL.");}}
     if(body.prices===null||typeof body.prices!=="object"||Array.isArray(body.prices)) return fail("Enter a price for each bottle size.");
     const prices={};for(const size of SIZES){const value=Number(body.prices[size]);if(!Number.isSafeInteger(value)||value<1||value>1000000)return fail("All three sizes need a valid price in PKR.");prices[size]=value;}
-    const active=body.active===false?0:1,featured=body.is_featured===true?1:0;
+    const active=body.active===false?0:1,featured=body.is_featured===true?1:0,trackInventory=body.track_inventory===true?1:0;
     let inserted=null;
     try{
-      inserted=await env.DB.prepare("INSERT INTO products (slug,name,category,active,sort_order,description,image_url,sku,is_featured) VALUES (?,?,?,?,COALESCE((SELECT MAX(sort_order)+1 FROM products),1),?,?,?,?) RETURNING id")
-        .bind(slug,name,category,active,description,imageUrl,sku,featured).first();
+      inserted=await env.DB.prepare("INSERT INTO products (slug,name,category,active,sort_order,description,image_url,sku,is_featured,track_inventory) VALUES (?,?,?,?,COALESCE((SELECT MAX(sort_order)+1 FROM products),1),?,?,?,?,?) RETURNING id")
+        .bind(slug,name,category,active,description,imageUrl,sku,featured,trackInventory).first();
       const statements=[];
       for(const size of SIZES){
         statements.push(env.DB.prepare("INSERT INTO product_prices (product_id,size_ml,price_pkr) VALUES (?,?,?)").bind(inserted.id,size,prices[size]));
@@ -441,6 +441,7 @@ async function adminApi(request,env,url) {
     if(body.image_url!==undefined){const value=safeText(body.image_url,500);if(value){try{const u=new URL(value);if(!["https:","http:"].includes(u.protocol))return fail("Product image must use HTTP or HTTPS.");}catch{return fail("Enter a valid product image URL.");}}updates.push("image_url=?");values.push(value||null);}
     if(body.sku!==undefined){updates.push("sku=?");values.push(safeText(body.sku,80)||null);}
     if(body.is_featured!==undefined){if(typeof body.is_featured!=="boolean")return fail("Invalid featured setting.");updates.push("is_featured=?");values.push(body.is_featured?1:0);}
+    if(body.track_inventory!==undefined){if(typeof body.track_inventory!=="boolean")return fail("Invalid inventory tracking setting.");updates.push("track_inventory=?");values.push(body.track_inventory?1:0);}
     if(body.sku!==undefined){const candidate=safeText(body.sku,80);if(candidate){const duplicate=await env.DB.prepare("SELECT id FROM products WHERE sku=? AND id<>?").bind(candidate,id).first();if(duplicate)return fail("That SKU is already assigned to another product.",409);}}
     if(body.prices!==undefined){
       if(!body.prices||typeof body.prices!=="object"||Array.isArray(body.prices))return fail("Invalid product prices.");
