@@ -26,7 +26,7 @@ test("discount manager validates codes, schedules, usage limits and uniqueness",
 test("discount UI warns checkout integration is separate and preserves Christmas checkout rules",()=>{
  assert.match(html,/data-nav="discounts"/);
  assert.match(html,/id="discountForm"/);
- assert.match(admin,/do not change customer checkout prices yet/);
+ assert.match(html,/do not change customer checkout prices yet/);
  assert.match(admin,/\/api\/admin\/discounts/);
  assert.match(worker,/Apply Christmas bundle pricing on the server/);
 });
