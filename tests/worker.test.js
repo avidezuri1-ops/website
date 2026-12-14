@@ -124,6 +124,7 @@ function promoDbMock({quantity=1,price=1450,promoAmount=500,category="budget"}={
     prepare(sql) {
       let args=[];
       return {
+        sql,
         bind(...values){args=values;return this;},
         async first(){
           calls.push({sql,args});
@@ -139,8 +140,9 @@ function promoDbMock({quantity=1,price=1450,promoAmount=500,category="budget"}={
       };
     },
     async batch(statements){
-      calls.push({batch:statements.length,sql:statements.map(s=>s.__sql||"statement")});
-      return statements.map((_,index)=>({meta:{changes:index===0?1:1}}));
+      calls.push({batch:statements.length});
+      calls.push(...statements.map(statement=>({sql:statement.sql})));
+      return statements.map((_,index)=>({meta:{changes:1}}));
     }
   };
 }
