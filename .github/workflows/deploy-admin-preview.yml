@@ -2,6 +2,14 @@ name: Deploy isolated admin preview
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - public/admin/**
+      - src/index.js
+      - wrangler.admin-preview.jsonc
+      - .github/workflows/deploy-admin-preview.yml
   workflow_run:
     workflows:
       - Apply inventory lifecycle migration to isolated preview D1
@@ -19,7 +27,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
     environment: avidezuri-next-preview
     steps:
