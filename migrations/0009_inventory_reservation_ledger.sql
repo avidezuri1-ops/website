@@ -142,3 +142,11 @@ BEGIN
   UPDATE inventory_reservations SET status='committed',updated_at=CURRENT_TIMESTAMP
   WHERE order_id=NEW.id AND status='reserved';
 END;
+
+-- A cancelled order must be explicitly reopened before it can enter fulfilment.
+CREATE TRIGGER IF NOT EXISTS trg_cancelled_order_no_direct_fulfil
+BEFORE UPDATE OF status ON orders
+WHEN OLD.status='Cancelled' AND NEW.status IN ('Shipped','Delivered')
+BEGIN
+  SELECT RAISE(ABORT,'Reopen the cancelled order before shipping or delivery.');
+END;
