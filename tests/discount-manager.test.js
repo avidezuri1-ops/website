@@ -18,9 +18,9 @@ test("discount endpoints enforce read and manage permissions and audit changes",
  assert.match(worker,/discount\.updated/);
 });
 test("discount manager validates codes, schedules, usage limits and uniqueness",()=>{
- assert.match(worker,/usage_limit cannot be lower than already recorded uses/);
+ assert.match(worker,/Usage limit cannot be lower than already recorded uses/);
  assert.match(worker,/End date must be after start date/);
- assert.match(worker,/discount code must be 3-40 letters/);
+ assert.match(worker,/Discount code must be 3-40 letters/);
  assert.match(worker,/discounts SET/);
 });
 test("discount UI warns checkout integration is separate and preserves Christmas checkout rules",()=>{
