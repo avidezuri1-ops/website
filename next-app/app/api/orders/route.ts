@@ -10,6 +10,19 @@ type PreviewDb = {
   prepare: (sql: string) => Statement;
   batch: (statements: Statement[]) => Promise<unknown[]>;
 };
+type PromoRow = {
+  id: number;
+  name: string;
+  code: string;
+  discount_type: string;
+  configuration_json: string;
+  starts_at: string | null;
+  ends_at: string | null;
+  minimum_subtotal_pkr: number;
+  usage_limit: number | null;
+  usage_count: number;
+  is_active: number;
+};
 
 const SIZES = new Set([30, 50, 100]);
 const CHRISTMAS_END = new Date("2026-12-25T00:00:00+05:00").getTime();
@@ -159,12 +172,12 @@ export async function POST(request: Request) {
     }
   }
 
-  let promo: { id: number; name: string; code: string; discount_type: string; configuration_json: string; starts_at: string | null; ends_at: string | null; minimum_subtotal_pkr: number; usage_limit: number | null; usage_count: number; is_active: number } | null = null;
+  let promo: PromoRow | null = null;
   let promoSavings = 0;
   if (promoCode) {
     promo = await db.prepare(
       "SELECT id,name,code,discount_type,configuration_json,starts_at,ends_at,minimum_subtotal_pkr,usage_limit,usage_count,is_active FROM discounts WHERE code=? COLLATE NOCASE LIMIT 1"
-    ).bind(promoCode).first<typeof promo>();
+    ).bind(promoCode).first<PromoRow>();
     if (!promo || Number(promo.is_active) !== 1) return response({ error: "This promo code is not available." }, 422);
     const now = Date.now();
     const startsAt = promo.starts_at ? new Date(promo.starts_at).getTime() : null;
