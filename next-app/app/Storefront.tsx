@@ -84,6 +84,7 @@ export default function Storefront() {
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [checkout, setCheckout] = useState({ customer_name: "", phone: "", area: "", address: "", notes: "" });
+  const [promoCode, setPromoCode] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [orderResult, setOrderResult] = useState<{ order_number: string; total_pkr: number; preview_only: boolean; whatsapp_url: string | null } | null>(null);
   const [checkoutError, setCheckoutError] = useState("");
@@ -182,6 +183,7 @@ export default function Storefront() {
           area: checkout.area,
           address: checkout.address,
           notes: checkout.notes,
+          promo_code: promoCode.trim(),
           items: cart.map((line) => ({ slug: line.product.slug, size_ml: sizes[line.sizeIndex], quantity: line.quantity })),
         }),
       });
@@ -198,7 +200,8 @@ export default function Storefront() {
         `Order: ${data.order.order_number}`,
         itemLines,
         `Regular subtotal: ${money(Number(data.order.regular_subtotal_pkr ?? regularSubtotal))}`,
-        Number(data.order.discount_pkr ?? offerSavings) > 0 ? `Christmas bundle savings: -${money(Number(data.order.discount_pkr ?? offerSavings))}` : "",
+        Number(data.order.discount_pkr ?? offerSavings) > 0 ? `${data.order.discount_label || "Discount"}: -${money(Number(data.order.discount_pkr ?? offerSavings))}` : "",
+        data.order.promo_not_applied_reason || "",
         `Subtotal after offers: ${money(Number(data.order.subtotal_pkr ?? subtotal))}`,
         `Delivery: ${money(Number(data.order.delivery_fee_pkr ?? deliveryFee))}`,
         `Total: ${money(Number(data.order.total_pkr))}`,
@@ -213,6 +216,7 @@ export default function Storefront() {
       setOrderResult({ order_number: data.order.order_number, total_pkr: data.order.total_pkr, preview_only: previewOnly, whatsapp_url: whatsappUrl });
       setCart([]);
       setCheckout({ customer_name: "", phone: "", area: "", address: "", notes: "" });
+      setPromoCode("");
     } catch (error) {
       setCheckoutError(error instanceof Error ? error.message : "Something went wrong. Please try again.");
     } finally {
@@ -335,17 +339,18 @@ export default function Storefront() {
           {orderResult ? <div className="order-success"><p className="eyebrow">{orderResult.preview_only ? "PREVIEW ORDER SAVED" : "ORDER SAVED"}</p><h3>{orderResult.preview_only ? "Your preview order has been recorded." : "Thank you. Your order has been saved."}</h3><strong>{orderResult.order_number}</strong><p>Total: {money(orderResult.total_pkr)} · Cash on delivery</p>{orderResult.preview_only ? <small>This test order is saved in the isolated preview database only. It has not been sent to the live store or WhatsApp.</small> : <><small>Your order is saved. Continue to WhatsApp to share the order summary with Avidezuri.</small><a className="submit-order" href={orderResult.whatsapp_url || "https://wa.me/923181230098"} target="_blank" rel="noreferrer">CONTINUE TO WHATSAPP ↗</a></>}<button type="button" className="submit-order" onClick={() => { setOrderResult(null); setCartOpen(false); }}>CONTINUE SHOPPING ↗</button></div> :
           !cart.length ? <div className="drawer-empty"><p>Your order is waiting for a signature scent.</p><button type="button" onClick={() => { setCartOpen(false); document.getElementById("collection")?.scrollIntoView({ behavior: "smooth" }); }}>EXPLORE THE COLLECTION ↗</button></div> :
           <><div className="drawer-lines">{cart.map((line) => <div className="drawer-line" key={line.product.slug + line.sizeIndex}><img src={`/images/${line.product.slug}.webp`} alt={line.product.name} /><div className="drawer-line-info"><b>{line.product.name}</b><span>{sizes[line.sizeIndex]} ml · {money(line.product.prices[line.sizeIndex])}</span><div className="quantity-buttons"><button type="button" onClick={() => changeQuantity(line.product.slug, line.sizeIndex, -1)} aria-label="Decrease quantity">−</button><span>{line.quantity}</span><button type="button" onClick={() => changeQuantity(line.product.slug, line.sizeIndex, 1)} aria-label="Increase quantity">+</button></div></div><strong>{money(line.product.prices[line.sizeIndex] * line.quantity)}</strong></div>)}</div>
-          {christmasOfferActive ? <p className="preview-note">Christmas bundle savings are applied automatically to every eligible pair (same size and collection).</p> : <p className="preview-note">Christmas bundle offers have ended. Regular prices apply.</p>}
+          {christmasOfferActive ? <p className="preview-note">Christmas bundle savings apply automatically. If your promo code saves more, it replaces the Christmas offer. Discounts never combine.</p> : <p className="preview-note">Christmas bundle offers have ended. A valid promo code may still apply.</p>}
           <div className="delivery-form"><p className="eyebrow">DELIVERY DETAILS</p>
             <label>Full name<input value={checkout.customer_name} onChange={(event) => setCheckout((current) => ({ ...current, customer_name: event.target.value }))} maxLength={100} autoComplete="name" placeholder="Your full name" /></label>
             <label>Contact number<input value={checkout.phone} onChange={(event) => setCheckout((current) => ({ ...current, phone: event.target.value }))} maxLength={30} inputMode="tel" autoComplete="tel" placeholder="03XX XXXXXXX" /></label>
             <label>Karachi delivery area<select value={checkout.area} onChange={(event) => setCheckout((current) => ({ ...current, area: event.target.value }))}><option value="">Select your area</option>{deliveryAreas.map((entry) => <option key={entry.area} value={entry.area}>{entry.area} · {money(entry.fee)} delivery</option>)}</select></label>
             <label>Complete delivery address<textarea value={checkout.address} onChange={(event) => setCheckout((current) => ({ ...current, address: event.target.value }))} maxLength={500} rows={3} autoComplete="street-address" placeholder="House / flat, street, block and nearby landmark" /></label>
+            <label>Promo code <span className="optional">OPTIONAL · ONE OFFER ONLY</span><input value={promoCode} onChange={(event) => setPromoCode(event.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 40))} maxLength={40} autoComplete="off" placeholder="Enter promo code" /></label>
             <label>Order notes <span className="optional">OPTIONAL</span><textarea value={checkout.notes} onChange={(event) => setCheckout((current) => ({ ...current, notes: event.target.value }))} maxLength={500} rows={2} placeholder="Any delivery instructions?" /></label>
           </div>
           <div className="drawer-totals"><div><span>Regular subtotal</span><strong>{money(regularSubtotal)}</strong></div>{christmasOfferActive && offerSavings > 0 && <div className="offer-saving"><span>Christmas bundle discount</span><strong>−{money(offerSavings)}</strong></div>}<div><span>Subtotal after offers</span><strong>{money(subtotal)}</strong></div><div><span>Delivery {checkout.area ? `· ${checkout.area}` : ""}</span><strong>{checkout.area ? money(deliveryFee) : "Select area"}</strong></div><div className="grand-total"><span>Total · Cash on delivery</span><strong>{money(orderTotal)}</strong></div></div>
           {checkoutError && <p className="form-error" role="alert">{checkoutError}</p>}<button type="button" className="submit-order" onClick={submitOrder} disabled={submitting}>{submitting ? "SAVING YOUR ORDER…" : "PLACE ORDER ↗"}</button>
-          <p className="preview-note">Your order is securely recorded. Cash on delivery is available across Karachi.</p></>}
+          <p className="preview-note">Your promo code is checked securely when you place the order. Only the single best offer is applied. Cash on delivery is available across Karachi.</p></>}
         </aside>
       </div>}
 
