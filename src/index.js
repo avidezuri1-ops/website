@@ -173,7 +173,10 @@ async function adminAuth(request,env,url) {
     await env.DB.prepare("DELETE FROM admin_login_attempts WHERE email_key=?").bind(email).run();
     await env.DB.prepare("UPDATE admin_users SET last_login_at=CURRENT_TIMESTAMP WHERE id=?").bind(admin.id).run();
     const session=await makeSession(admin,env);
-    const permissions=ROLE_PERMISSIONS[admin.role]||[];
+    const overrides=await env.DB.prepare("SELECT permission,allowed FROM admin_permission_overrides WHERE admin_id=?").bind(admin.id).all();
+    const permissionSet=new Set(ROLE_PERMISSIONS[admin.role]||[]);
+    for(const row of overrides.results||[]){if(SUPER_ONLY.has(row.permission)&&admin.role!=="super_admin")continue;if(row.allowed===1)permissionSet.add(row.permission);else permissionSet.delete(row.permission);}
+    const permissions=[...permissionSet];
     return json({ok:true,email:admin.email,display_name:admin.display_name,role:admin.role,permissions,must_change_password:admin.must_change_password===1,csrf:session.csrf},200,{"set-cookie":"avz_admin_session="+session.token+"; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=28800"});
   }
   if(url.pathname==="/api/admin/logout" && request.method==="POST") {
