@@ -532,6 +532,7 @@ async function adminApi(request,env,url) {
     const id=Number(statusMatch[1]),current=await env.DB.prepare("SELECT status FROM orders WHERE id=?").bind(id).first();
     if(!current)return fail("Order not found.",404);
     if(current.status===next)return json({ok:true,status:next});
+    if(current.status==="Cancelled"&&["Shipped","Delivered"].includes(next))return fail("Reopen the cancelled order before shipping or delivery.",409);
     await env.DB.batch([
       env.DB.prepare("UPDATE orders SET status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(next,id),
       env.DB.prepare("INSERT INTO order_status_history (order_id,old_status,new_status,changed_by) VALUES (?,?,?,?)").bind(id,current.status,next,"admin:"+admin.email)
