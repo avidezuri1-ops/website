@@ -17,11 +17,12 @@ document.addEventListener("avz:session",function(event){
   orders:superAdmin||permissions.includes("orders.read"),
   products:superAdmin||permissions.includes("products.read")||permissions.includes("products.manage"),
   inventory:superAdmin||permissions.includes("inventory.read")||permissions.includes("inventory.manage"),
+  discounts:superAdmin||permissions.includes("discounts.read")||permissions.includes("discounts.manage"),
   customers:superAdmin||permissions.includes("customers.read"),
   team:superAdmin
  };
  buttons.forEach(function(button){button.hidden=!access[button.getAttribute("data-nav")]});
- var first=["overview","orders","products","inventory","customers","team"].find(function(key){return access[key]});
+ var first=["overview","orders","products","inventory","discounts","customers","team"].find(function(key){return access[key]});
  select(access[active]?active:(first||"overview"));
 });
 })();

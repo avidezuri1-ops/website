@@ -82,7 +82,7 @@ async function sessionKey(env) {
 }
 
 const ROLE_PERMISSIONS = {
-  super_admin: ["orders.read","orders.update","customers.read","products.read","products.manage","inventory.read","inventory.manage","reports.read","admins.manage","settings.manage","audit.read"],
+  super_admin: ["orders.read","orders.update","customers.read","products.read","products.manage","inventory.read","inventory.manage","discounts.read","discounts.manage","reports.read","admins.manage","settings.manage","audit.read"],
   order_manager: ["orders.read","orders.update","customers.read"],
   product_manager: ["products.read","products.manage"],
   inventory_manager: ["inventory.read","inventory.manage"],
@@ -173,7 +173,10 @@ async function adminAuth(request,env,url) {
     await env.DB.prepare("DELETE FROM admin_login_attempts WHERE email_key=?").bind(email).run();
     await env.DB.prepare("UPDATE admin_users SET last_login_at=CURRENT_TIMESTAMP WHERE id=?").bind(admin.id).run();
     const session=await makeSession(admin,env);
-    const permissions=ROLE_PERMISSIONS[admin.role]||[];
+    const overrides=await env.DB.prepare("SELECT permission,allowed FROM admin_permission_overrides WHERE admin_id=?").bind(admin.id).all();
+    const permissionSet=new Set(ROLE_PERMISSIONS[admin.role]||[]);
+    for(const row of overrides.results||[]){if(SUPER_ONLY.has(row.permission)&&admin.role!=="super_admin")continue;if(row.allowed===1)permissionSet.add(row.permission);else permissionSet.delete(row.permission);}
+    const permissions=[...permissionSet];
     return json({ok:true,email:admin.email,display_name:admin.display_name,role:admin.role,permissions,must_change_password:admin.must_change_password===1,csrf:session.csrf},200,{"set-cookie":"avz_admin_session="+session.token+"; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=28800"});
   }
   if(url.pathname==="/api/admin/logout" && request.method==="POST") {
@@ -451,6 +454,58 @@ async function adminApi(request,env,url) {
     }
     if(updates.length){updates.push("updated_at=CURRENT_TIMESTAMP");values.push(id);try{await env.DB.prepare("UPDATE products SET "+updates.join(",")+" WHERE id=?").bind(...values).run();}catch{return fail("Could not save product. Check that the SKU is unique.",409);}}
     await writeAudit(env,admin,null,"product.updated",{product_id:id,fields:Object.keys(body)});
+    return json({ok:true});
+  }
+  if(request.method==="GET" && url.pathname==="/api/admin/discounts") {
+    if(!hasPermission(admin,"discounts.read"))return fail("You do not have permission to view discounts.",403);
+    const result=await env.DB.prepare("SELECT id,name,code,discount_type,configuration_json,starts_at,ends_at,minimum_subtotal_pkr,usage_limit,usage_count,is_active,created_at,updated_at FROM discounts ORDER BY is_active DESC,created_at DESC,id DESC LIMIT 200").all();
+    return json({discounts:result.results||[]});
+  }
+  if(request.method==="POST" && url.pathname==="/api/admin/discounts") {
+    if(!hasPermission(admin,"discounts.manage"))return fail("You do not have permission to manage discounts.",403);
+    let body;try{body=await request.json()}catch{return fail("Invalid discount details.");}
+    if(!body||typeof body!=="object"||Array.isArray(body))return fail("Invalid discount details.");
+    const name=safeText(body.name,120),code=safeText(body.code,40).toUpperCase()||null,type=safeText(body.discount_type,20);
+    const minimum=Number(body.minimum_subtotal_pkr||0),limit=body.usage_limit===null||body.usage_limit===""||body.usage_limit===undefined?null:Number(body.usage_limit);
+    if(!name||!["percentage","fixed_amount","bundle"].includes(type))return fail("Enter a name and valid discount type.");
+    if(code&&!/^[A-Z0-9_-]{3,40}$/.test(code))return fail("Code must be 3-40 letters, numbers, hyphens or underscores.");
+    if(!Number.isSafeInteger(minimum)||minimum<0||minimum>10000000)return fail("Enter a valid minimum order amount.");
+    if(limit!==null&&(!Number.isSafeInteger(limit)||limit<1||limit>10000000))return fail("Usage limit must be a positive whole number.");
+    const configuration=body.configuration&&typeof body.configuration==="object"&&!Array.isArray(body.configuration)?body.configuration:{};
+    if(JSON.stringify(configuration).length>10000)return fail("Discount configuration is too large.");
+    const starts=safeText(body.starts_at,40)||null,ends=safeText(body.ends_at,40)||null;
+    if(starts&&Number.isNaN(Date.parse(starts)))return fail("Enter a valid start date.");
+    if(ends&&Number.isNaN(Date.parse(ends)))return fail("Enter a valid end date.");
+    if(starts&&ends&&Date.parse(starts)>=Date.parse(ends))return fail("End date must be after start date.");
+    const active=body.is_active===false?0:1;
+    try{
+      const row=await env.DB.prepare("INSERT INTO discounts (name,code,discount_type,configuration_json,starts_at,ends_at,minimum_subtotal_pkr,usage_limit,is_active) VALUES (?,?,?,?,?,?,?,?,?) RETURNING id").bind(name,code,type,JSON.stringify(configuration),starts,ends,minimum,limit,active).first();
+      await writeAudit(env,admin,null,"discount.created",{discount_id:row.id,name,code,type});
+      return json({ok:true,id:row.id},201);
+    }catch{return fail("Could not create discount. Check that the code is unique.",409);}
+  }
+  const discountMatch=url.pathname.match(/^\/api\/admin\/discounts\/(\d+)$/);
+  if(request.method==="PATCH" && discountMatch) {
+    if(!hasPermission(admin,"discounts.manage"))return fail("You do not have permission to manage discounts.",403);
+    const id=Number(discountMatch[1]),current=await env.DB.prepare("SELECT id,usage_count FROM discounts WHERE id=?").bind(id).first();
+    if(!current)return fail("Discount not found.",404);
+    let body;try{body=await request.json()}catch{return fail("Invalid discount update.");}
+    if(!body||typeof body!=="object"||Array.isArray(body))return fail("Invalid discount update.");
+    const updates=[],values=[];
+    if(body.name!==undefined){const value=safeText(body.name,120);if(!value)return fail("Discount name cannot be empty.");updates.push("name=?");values.push(value);}
+    if(body.code!==undefined){const value=safeText(body.code,40).toUpperCase()||null;if(value&&!/^[A-Z0-9_-]{3,40}$/.test(value))return fail("Discount code must be 3-40 letters, numbers, hyphens or underscores.");updates.push("code=?");values.push(value);}
+    if(body.discount_type!==undefined){if(!["percentage","fixed_amount","bundle"].includes(body.discount_type))return fail("Invalid discount type.");updates.push("discount_type=?");values.push(body.discount_type);}
+    if(body.configuration!==undefined){if(!body.configuration||typeof body.configuration!=="object"||Array.isArray(body.configuration)||JSON.stringify(body.configuration).length>10000)return fail("Invalid discount configuration.");updates.push("configuration_json=?");values.push(JSON.stringify(body.configuration));}
+    if(body.starts_at!==undefined){const value=safeText(body.starts_at,40)||null;if(value&&Number.isNaN(Date.parse(value)))return fail("Enter a valid start date.");updates.push("starts_at=?");values.push(value);}
+    if(body.ends_at!==undefined){const value=safeText(body.ends_at,40)||null;if(value&&Number.isNaN(Date.parse(value)))return fail("Enter a valid end date.");updates.push("ends_at=?");values.push(value);}
+    if(body.minimum_subtotal_pkr!==undefined){const value=Number(body.minimum_subtotal_pkr);if(!Number.isSafeInteger(value)||value<0||value>10000000)return fail("Enter a valid minimum order amount.");updates.push("minimum_subtotal_pkr=?");values.push(value);}
+    if(body.usage_limit!==undefined){const value=body.usage_limit===null||body.usage_limit===""?null:Number(body.usage_limit);if(value!==null&&(!Number.isSafeInteger(value)||value<Number(current.usage_count)||value>10000000))return fail("Usage limit cannot be lower than already recorded uses.");updates.push("usage_limit=?");values.push(value);}
+    if(body.is_active!==undefined){if(typeof body.is_active!=="boolean")return fail("Invalid discount status.");updates.push("is_active=?");values.push(body.is_active?1:0);}
+    if(!updates.length)return fail("No discount changes were provided.");
+    updates.push("updated_at=CURRENT_TIMESTAMP");values.push(id);
+    try{await env.DB.prepare("UPDATE discounts SET "+updates.join(",")+" WHERE id=?").bind(...values).run();}
+    catch{return fail("Could not update discount. Check that the code is unique.",409);}
+    await writeAudit(env,admin,null,"discount.updated",{discount_id:id,fields:Object.keys(body)});
     return json({ok:true});
   }
   if(request.method==="POST" && url.pathname.match(/^\/api\/admin\/inventory\/\d+\/\d+$/)) {
