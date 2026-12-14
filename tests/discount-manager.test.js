@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const worker=await readFile(new URL("../src/index.js",import.meta.url),"utf8");
 const admin=await readFile(new URL("../public/admin/discounts.js",import.meta.url),"utf8");
+const storefront=await readFile(new URL("../next-app/app/Storefront.tsx",import.meta.url),"utf8");
 const html=await readFile(new URL("../public/admin/index.html",import.meta.url),"utf8");
 const migration=await readFile(new URL("../migrations/0006_store_management_foundation.sql",import.meta.url),"utf8");
 test("discount manager uses the existing additive discount and redemption schema",()=>{
@@ -28,7 +29,7 @@ test("discount UI warns checkout integration is separate and preserves Christmas
  assert.match(html,/id="discountForm"/);
  assert.match(html,/do not change customer checkout prices yet/);
  assert.match(admin,/\/api\/admin\/discounts/);
- assert.match(worker,/Apply Christmas bundle pricing on the server/);
+ assert.match(worker,/Calculate the existing Christmas offer from authoritative catalogue prices/);
 });
 
 
@@ -44,8 +45,8 @@ test("checkout promo integration is server-authoritative and never stacks discou
  assert.match(worker,/promo_not_applied_reason/);
 });
 test("storefront submits promo codes and explains best-of-two checkout pricing",()=>{
- assert.match(store,/const \[promoCode, setPromoCode\] = useState/);
- assert.match(store,/promo_code: promoCode.trim\(\)/);
- assert.match(store,/Promo code/);
- assert.match(store,/Discounts never combine/);
+ assert.match(storefront,/const \[promoCode, setPromoCode\] = useState/);
+ assert.match(storefront,/promo_code: promoCode.trim\(\)/);
+ assert.match(storefront,/Promo code/);
+ assert.match(storefront,/Discounts never combine/);
 });
