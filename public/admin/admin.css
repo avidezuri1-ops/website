@@ -220,3 +220,68 @@ footer{padding:28px 0 42px;letter-spacing:.035em}
 .customer-order small{color:var(--muted)}
 .customer-order ul{margin:8px 0 0;padding-left:20px;font:400 .84rem var(--sans)}
 @media(max-width:600px){.customer-addresses{grid-template-columns:1fr}}
+
+
+/* AVIDEZURI STUDIO — premium workspace navigation */
+.admin-shell{display:grid;grid-template-columns:236px minmax(0,1fr);gap:28px;align-items:start;padding:24px 0 36px;min-height:calc(100vh - 76px)}
+.sidebar{position:sticky;top:98px;align-self:start;min-height:calc(100vh - 122px);padding:22px 15px 18px;background:linear-gradient(165deg,#29231f 0%,#382d28 58%,#49372f 100%);color:#f8f1e5;border:1px solid rgba(201,170,117,.25);border-radius:8px;box-shadow:0 18px 42px rgba(43,31,24,.14);display:flex;flex-direction:column}
+.sidebar-brand{display:block;padding:4px 10px 24px;color:#fff8ec;text-decoration:none;font:600 .88rem var(--sans);letter-spacing:.2em}
+.sidebar-brand span{display:block;margin-top:5px;color:#d7bd8b;font-size:.62rem;letter-spacing:.25em}
+.sidebar-label{margin:0 10px 10px;color:#b8a58b;font:600 .62rem var(--sans);letter-spacing:.2em}
+.side-nav{display:grid;gap:5px}
+.nav-item{display:flex;align-items:center;gap:12px;width:100%;min-height:45px;padding:9px 11px;border:1px solid transparent;border-radius:5px;background:transparent;color:#e8ddcd;text-align:left;cursor:pointer;font:500 .86rem var(--sans);transition:background .18s,border-color .18s,color .18s,transform .18s}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff;transform:translateX(2px)}
+.nav-item.active{background:linear-gradient(100deg,rgba(211,183,132,.2),rgba(211,183,132,.07));border-color:rgba(211,183,132,.24);color:#fff7e9;box-shadow:inset 3px 0 #c9aa75}
+.nav-icon{display:grid;place-items:center;width:24px;height:24px;color:#d5b77f;font-size:1.08rem}
+.sidebar-foot{display:flex;align-items:center;gap:9px;margin:auto 10px 4px;padding-top:22px;color:#b9aa95;font:400 .72rem var(--sans);letter-spacing:.04em}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#9bc18f;box-shadow:0 0 0 4px rgba(155,193,143,.12)}
+.admin-main{min-width:0}
+.admin-shell:not(.authenticated) .sidebar{display:none}
+.admin-shell:not(.authenticated){display:block;min-height:0;padding-top:0}
+.admin-shell:not(.authenticated) .admin-main{max-width:560px;margin:0 auto}
+.admin-shell.authenticated .welcome:not([hidden]){margin:0 0 20px;min-height:170px;border-radius:8px}
+.admin-main [data-view]:not(.is-active){display:none!important}
+.admin-main [data-view].is-active:not([hidden]){display:block}
+.admin-main .stats.is-active:not([hidden]){display:grid}
+.admin-main .welcome.is-active:not([hidden]){display:flex}
+.admin-main .panel.is-active:not([hidden]){display:block}
+.admin-main .analytics-panel.is-active:not([hidden]){display:block}
+.admin-main .stats article{border-radius:7px}
+.admin-main .panel:not([hidden]){border-radius:8px}
+.admin-main .panelhead{align-items:center}
+.admin-main .panelhead h2{font-size:1.48rem}
+.admin-main .tablewrap{border-radius:7px}
+.admin-main .btn{border-radius:5px}
+.admin-main .pill{border-radius:20px}
+.admin-main .loginpanel{margin:6vh auto;padding:32px;border-radius:10px}
+.admin-main .loginpanel h2{font-size:1.55rem}
+.admin-main .loginpanel .btn{width:100%}
+#notice{border-radius:6px}
+.top{z-index:30}
+.topright #identity{font-size:.78rem;color:var(--muted)}
+@media(max-width:980px){
+ .admin-shell{grid-template-columns:200px minmax(0,1fr);gap:17px}
+ .sidebar{padding-inline:10px}
+ .wrap{width:min(100% - 34px,1240px)}
+}
+@media(max-width:720px){
+ .admin-shell{display:block;padding-top:14px}
+ .sidebar{position:relative;top:auto;min-height:0;margin-bottom:16px;padding:12px;border-radius:7px}
+ .sidebar-brand{display:none}
+ .sidebar-label,.sidebar-foot{display:none}
+ .side-nav{display:flex;overflow-x:auto;gap:6px;padding-bottom:2px;scrollbar-width:thin}
+ .nav-item{flex:0 0 auto;width:auto;min-height:40px;padding:8px 11px;font-size:.78rem}
+ .nav-item.active{box-shadow:inset 0 -3px #c9aa75}
+ .nav-icon{width:auto}
+ .admin-shell:not(.authenticated) .sidebar{display:none}
+ .admin-shell:not(.authenticated) .admin-main{max-width:560px}
+ .admin-shell.authenticated .welcome:not([hidden]){margin:0 0 14px;padding:24px 20px}
+}
+@media(max-width:480px){
+ .admin-shell{padding-bottom:20px}
+ .nav-item{gap:7px}
+ .nav-icon{font-size:.96rem}
+ .topright{gap:10px}
+ .topright a{font-size:.7rem}
+}
+@media(prefers-reduced-motion:reduce){.nav-item{transition:none}}
