@@ -257,8 +257,10 @@ async function createOrder(request, env) {
     ).bind(promoCode).first();
     if (!promo || Number(promo.is_active) !== 1) return fail("This promo code is not available.", 422);
     const now = Date.now();
-    if ((promo.starts_at && now < new Date(promo.starts_at).getTime()) ||
-        (promo.ends_at && now > new Date(promo.ends_at).getTime())) return fail("This promo code is not currently valid.", 422);
+    const startsAt = promo.starts_at ? new Date(promo.starts_at).getTime() : null;
+    const endsAt = promo.ends_at ? new Date(promo.ends_at).getTime() : null;
+    if ((startsAt !== null && (!Number.isFinite(startsAt) || now < startsAt)) ||
+        (endsAt !== null && (!Number.isFinite(endsAt) || now >= endsAt))) return fail("This promo code is not currently valid.", 422);
     if (promo.usage_limit !== null && promo.usage_limit !== undefined && Number(promo.usage_count) >= Number(promo.usage_limit)) return fail("This promo code has reached its usage limit.", 422);
     if (regularSubtotal < Number(promo.minimum_subtotal_pkr || 0)) return fail("Your order does not meet this promo code's minimum spend.", 422);
     let configuration;
@@ -357,7 +359,11 @@ async function createOrder(request, env) {
     statements.push(env.DB.prepare("INSERT INTO order_status_history (order_id,old_status,new_status,changed_by) VALUES (?,NULL,'Pending','checkout')").bind(inserted.id));
     const results = await env.DB.batch(statements);
     if (promoWins && Number(results?.[0]?.meta?.changes ?? 0) !== 1) {
-      await env.DB.prepare("DELETE FROM orders WHERE id=?").bind(inserted.id).run();
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM order_items WHERE order_id=?").bind(inserted.id),
+        env.DB.prepare("DELETE FROM order_status_history WHERE order_id=?").bind(inserted.id),
+        env.DB.prepare("DELETE FROM orders WHERE id=?").bind(inserted.id)
+      ]);
       return fail("This promo code was just used up. Please place your order again without it.", 409);
     }
     return json({ ok: true, order: {
