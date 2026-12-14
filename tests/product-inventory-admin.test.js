@@ -28,6 +28,6 @@ test("admin UI exposes opt-in product stock tracking and low-stock alerts", () =
   assert.match(html, /id="productTrackInventory"/);
   assert.match(html, /id="inventoryAlerts"/);
   assert.match(html, /Tracking is opt-in per product/);
-  assert.match(admin, /track_inventory:\$("productTrackInventory").checked/);
+  assert.match(admin, /track_inventory:\$\("productTrackInventory"\)\.checked/);
   assert.match(worker, /active order reservations/);
 });
