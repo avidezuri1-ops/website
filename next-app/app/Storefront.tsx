@@ -283,7 +283,7 @@ export default function Storefront() {
       <div className="reference-promo-strip"><span>THE AVIDEZURI EDIT</span><b>DISCOVER YOUR SIGNATURE SCENT</b><a href="#collection">SHOP THE COLLECTION →</a></div>
 
       <section className="reference-hero" id="top" aria-label="Avidezuri fragrance collection">
-        <img className="reference-hero-image" src="/images/hero-banner.jpg" alt="Avidezuri fragrance campaign" fetchPriority="high" />
+        <img className="reference-hero-image" src="/images/de-marj.webp" alt="Avidezuri fragrance campaign" fetchPriority="high" />
         <div className="reference-hero-shade" />
         <div className="reference-hero-copy">
           <p className="reference-kicker">AVIDEZURI · CUSTOMIZED PERFUME</p>
