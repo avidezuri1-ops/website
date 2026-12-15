@@ -112,6 +112,21 @@ export default function Storefront() {
 
 
   useEffect(() => {
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>(".scroll-reveal"));
+    if (!("IntersectionObserver" in window)) { nodes.forEach((node) => node.classList.add("is-visible")); return; }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.14, rootMargin: "0px 0px -45px 0px" });
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     if (!sprayActivated) { setVisibleNoteCount(0); return; }
     const timers = [550, 1650, 2750].map((delay, index) => window.setTimeout(() => setVisibleNoteCount(index + 1), delay));
     return () => timers.forEach((timer) => window.clearTimeout(timer));
@@ -223,7 +238,7 @@ export default function Storefront() {
   function productCard(product: Product, index: number, compact = false) {
     const sizeIndex = selectedSizes[product.slug] ?? 0;
     return (
-      <article className={`fragrance-card reveal ${compact ? "arrival-card" : ""}`} key={product.slug}>
+      <article className={`fragrance-card reveal scroll-reveal ${compact ? "arrival-card" : ""}`} key={product.slug}>
         <div className="fragrance-art">
           {product.isNew && <span className="new-label">JUST ARRIVED</span>}
           <img src={`/images/${product.slug}.webp`} alt={product.name} loading={index < 5 ? "eager" : "lazy"} />
@@ -284,7 +299,7 @@ export default function Storefront() {
         <div><b>01</b><span>CURATED FRAGRANCES</span></div><div><b>02</b><span>THREE SIZES · 30 / 50 / 100 ML</span></div><div><b>03</b><span>SECURE ORDER PLACEMENT</span></div><div><b>04</b><span>CASH ON DELIVERY</span></div>
       </section>
 
-      <section className="reference-categories">
+      <section className="reference-categories scroll-reveal">
         <div className="reference-section-title"><p>EXPLORE AVIDEZURI</p><h2>Find your <em>fragrance.</em></h2><span>Two collections. A signature for every moment.</span></div>
         <div className="reference-category-grid">
           <button type="button" className="reference-category-tile category-exclusive" onClick={() => {setCategory("exclusive");document.getElementById("collection")?.scrollIntoView({behavior:"smooth"});}}>
@@ -296,7 +311,7 @@ export default function Storefront() {
         </div>
       </section>
 
-      <section className="arrivals-section reference-bestsellers" id="arrivals">
+      <section className="arrivals-section reference-bestsellers scroll-reveal" id="arrivals">
         <div className="reference-section-heading"><div><p>OUR MOST COVETED FRAGRANCES</p><h2>The curated <em>bestsellers.</em></h2></div><a href="#collection" onClick={() => setCategory("all")}>VIEW ALL PERFUMES →</a></div>
         <div className="reference-quick-tabs" aria-label="Bestseller categories">
           <button type="button" className={category==="all"?"active":""} onClick={()=>setCategory("all")}>ALL</button><button type="button" className={category==="budget"?"active":""} onClick={()=>setCategory("budget")}>EVERYDAY</button><button type="button" className={category==="exclusive"?"active":""} onClick={()=>setCategory("exclusive")}>EXCLUSIVE</button>
@@ -304,7 +319,7 @@ export default function Storefront() {
         <div className="arrivals-track">{[...arrivals,...products.filter(p=>!p.isNew).slice(0,3)].slice(0,8).map((product,index)=>productCard(product,index,true))}</div>
       </section>
 
-      <section className="collection-section reference-full-catalogue" id="collection">
+      <section className="collection-section reference-full-catalogue scroll-reveal" id="collection">
         <div className="reference-section-heading"><div><p>THE AVIDEZURI FRAGRANCE HOUSE</p><h2>Explore all <em>perfumes.</em></h2><span>Choose your collection, select your size and make it yours.</span></div>
           <label className="search-field"><span>⌕</span><input id="fragrance-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search fragrances" aria-label="Search fragrances"/></label>
         </div>
@@ -314,14 +329,42 @@ export default function Storefront() {
         {visibleProducts.length?<div className="fragrance-grid">{visibleProducts.map((product,index)=>productCard(product,index))}</div>:<p className="no-results">No fragrance matches that search. Try another name.</p>}
       </section>
 
-      <section className="reference-story">
+      <section className="reference-editorial-band scroll-reveal">
+        <div className="editorial-image"><img src="/images/de-marj.webp" alt="Avidezuri signature fragrance" loading="lazy"/></div>
+        <div className="editorial-copy"><p>THE ART OF YOUR SIGNATURE</p><h2>Made to be<br/><em>remembered.</em></h2><span>A scent is more than a finishing touch. It is a feeling, a first impression, and a memory that follows you.</span><a href="#collection">DISCOVER YOUR SCENT ↗</a></div>
+      </section>
+      <section className="reference-values scroll-reveal">
+        <div className="values-heading"><p>THE AVIDEZURI PROMISE</p><h2>Thoughtful details.<br/><em>Beautifully personal.</em></h2></div>
+        <div className="values-grid">
+          <article><b>01</b><h3>Your scent, your choice</h3><p>Explore a varied fragrance wardrobe and choose the character that feels like you.</p></article>
+          <article><b>02</b><h3>Made for your rhythm</h3><p>Choose 30ml, 50ml or 100ml to suit your everyday and special moments.</p></article>
+          <article><b>03</b><h3>Easy ordering</h3><p>Build your bag online and share your delivery details in a simple checkout.</p></article>
+          <article><b>04</b><h3>Pay on delivery</h3><p>Cash on delivery available across Karachi, with delivery fees shown by area.</p></article>
+        </div>
+      </section>
+      <section className="reference-testimonials scroll-reveal">
+        <p className="testimonial-kicker">THE SCENT JOURNAL</p><h2>Find a fragrance<br/><em>that feels like you.</em></h2>
+        <div className="testimonial-rule"></div><p className="testimonial-note">A personal collection for the moments, moods and memories that make you unmistakably you.</p>
+        <a href="#collection">EXPLORE THE COLLECTION ↗</a>
+      </section>
+      <section className="reference-faq scroll-reveal" id="faq">
+        <div><p>HERE TO HELP</p><h2>Good to <em>know.</em></h2><span>Everything you need to know before your fragrance arrives.</span></div>
+        <div className="faq-list">
+          <details><summary>What fragrance sizes are available?</summary><p>Each fragrance is available in 30ml, 50ml and 100ml sizes. Select your preferred size on any product card.</p></details>
+          <details><summary>Do you offer cash on delivery?</summary><p>Yes. Cash on delivery is available across Karachi. Your delivery fee is calculated from the area selected at checkout.</p></details>
+          <details><summary>How do I place an order?</summary><p>Add your chosen fragrances to the bag, complete your delivery details and submit your order. You can then continue to WhatsApp with your order summary.</p></details>
+          <details><summary>How do the Christmas pairing offers work?</summary><p>Eligible pairs receive an automatic discount when both fragrances are from the same collection and the same size. The offer applies to 30ml and 50ml pairs; 100ml is excluded.</p></details>
+          <details><summary>How can I track my order?</summary><p>Use the Track Order link in the navigation and enter your order details to check its progress.</p></details>
+        </div>
+      </section>
+      <section className="reference-story scroll-reveal">
         <div><p>THE AVIDEZURI EXPERIENCE</p><h2>A fragrance is<br/>a memory <em>in the making.</em></h2></div>
         <div><p>Discover a scent that reflects your style. Select from 30ml, 50ml or 100ml, place your order online and pay conveniently on delivery.</p><a href="#collection">FIND YOUR SIGNATURE →</a></div>
       </section>
-      <section className="story-section" id="how-to-order">
+      <section className="story-section scroll-reveal" id="how-to-order">
         <div className="story-label">THE EXPERIENCE</div><div className="story-content"><p className="eyebrow">SIMPLE. PERSONAL. YOURS.</p><h2>Your fragrance journey,<br/><em>made effortless.</em></h2><p>Choose your scent, select your preferred size, share your delivery details and enjoy cash on delivery across Karachi.</p><div className="order-steps"><div><b>01</b><strong>Choose your scent</strong><span>Explore the full collection.</span></div><div><b>02</b><strong>Place your order</strong><span>Share your delivery details securely.</span></div><div><b>03</b><strong>Pay on delivery</strong><span>Cash on delivery across Karachi.</span></div></div></div><div className="story-monogram">A<span>.</span></div>
       </section>
-      <footer className="plum-footer reference-footer"><a className="footer-mark" href="#top"><img src="/black%20logo.png" alt="Avidezuri"/></a><p>AVIDEZURI · CUSTOMIZED PERFUME</p><a href="https://wa.me/923181230098" target="_blank" rel="noreferrer">WHATSAPP · 0318 1230098</a><span>© {new Date().getFullYear()} AVIDEZURI</span></footer>
+      <footer className="plum-footer reference-footer"><div className="reference-footer-top"><div><p>THE AVIDEZURI EDIT</p><h2>Your next signature<br/><em>starts here.</em></h2><a href="#collection">SHOP FRAGRANCES ↗</a></div><div className="footer-links"><strong>EXPLORE</strong><a href="#top">Home</a><a href="#collection">All perfumes</a><a href="#arrivals">New arrivals</a><a href="#faq">FAQs</a></div><div className="footer-links"><strong>ASSISTANCE</strong><a href="/track-order.html">Track order</a><a href="https://wa.me/923181230098" target="_blank" rel="noreferrer">WhatsApp support</a><span>Karachi, Pakistan</span></div></div><a className="footer-mark" href="#top"><img src="/black%20logo.png" alt="Avidezuri"/></a><p>AVIDEZURI · CUSTOMIZED PERFUME</p><a href="https://wa.me/923181230098" target="_blank" rel="noreferrer">WHATSAPP · 0318 1230098</a><span>© {new Date().getFullYear()} AVIDEZURI</span></footer>
 
       {cartOpen && <div className="drawer-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setCartOpen(false); }}>
         <aside className="order-drawer" role="dialog" aria-modal="true" aria-label="Your order">
