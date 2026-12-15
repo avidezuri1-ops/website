@@ -242,92 +242,86 @@ export default function Storefront() {
   }
 
   return (
-    <main className="plum-store">
-      <div className="topline">A SIGNATURE FRAGRANCE · CASH ON DELIVERY ACROSS KARACHI</div>
-      <header className="plum-header">
-        <a className="plum-logo" href="#top" aria-label="Avi De Zuri home"><img src="/white%20logo.png" alt="Avi De Zuri" /></a>
-        <nav aria-label="Main navigation">
-          <a href="#arrivals">New arrivals</a>
-          <a href="#collection" onClick={() => setCategory("all")}>Collection</a>
-          <a href="#how-to-order">How to order</a>
-          <a href="/track-order.html">Track order</a>
+    <main className="plum-store reference-store">
+      <div className="topline reference-announcement">
+        <span>WELCOME TO AVIDEZURI</span><span>COMPLIMENTARY FRAGRANCE DISCOVERY</span><span>CASH ON DELIVERY ACROSS KARACHI</span>
+      </div>
+      <header className="plum-header reference-header">
+        <button className="mobile-menu-trigger" type="button" onClick={() => document.getElementById("reference-mobile-nav")?.classList.toggle("is-open")} aria-label="Open navigation">☰</button>
+        <a className="plum-logo" href="#top" aria-label="Avidezuri home"><img src="/black%20logo.png" alt="Avidezuri Customized Perfume" /></a>
+        <nav aria-label="Main navigation" className="reference-main-nav">
+          <a href="#top">HOME</a>
+          <a href="#collection" onClick={() => setCategory("all")}>PERFUMES <span>⌄</span></a>
+          <a href="#collection" onClick={() => setCategory("exclusive")}>EXCLUSIVE</a>
+          <a href="#collection" onClick={() => setCategory("budget")}>EVERYDAY</a>
+          <a href="#arrivals">NEW ARRIVALS</a>
+          <a href="/track-order.html">TRACK ORDER</a>
         </nav>
-        <button className="bag-trigger" type="button" onClick={() => setCartOpen(true)}>YOUR ORDER <span>{itemCount}</span></button>
+        <div className="reference-header-actions">
+          <button type="button" className="reference-search-trigger" onClick={() => { document.getElementById("collection")?.scrollIntoView({behavior:"smooth"}); window.setTimeout(() => document.getElementById("fragrance-search")?.focus(),350); }} aria-label="Search fragrances">⌕</button>
+          <button className="bag-trigger" type="button" onClick={() => setCartOpen(true)} aria-label={`Open bag, ${itemCount} items`}>BAG <span>{itemCount}</span></button>
+        </div>
       </header>
+      <nav id="reference-mobile-nav" className="reference-mobile-nav" aria-label="Mobile navigation">
+        <a href="#collection" onClick={() => setCategory("all")}>All perfumes</a><a href="#collection" onClick={() => setCategory("exclusive")}>Exclusive collection</a><a href="#collection" onClick={() => setCategory("budget")}>Everyday collection</a><a href="#arrivals">New arrivals</a><a href="/track-order.html">Track my order</a>
+      </nav>
+      <div className="reference-promo-strip"><span>THE AVIDEZURI EDIT</span><b>DISCOVER YOUR SIGNATURE SCENT</b><a href="#collection">SHOP THE COLLECTION →</a></div>
 
-      <section className="plum-hero christmas-hero" id="top"
-        onMouseMove={(event) => {
-          const bounds = event.currentTarget.getBoundingClientRect();
-          event.currentTarget.style.setProperty("--cursor-x", `${event.clientX - bounds.left}px`);
-          event.currentTarget.style.setProperty("--cursor-y", `${event.clientY - bounds.top}px`);
-        }}>
-        <div className="christmas-atmosphere" aria-hidden="true" />
-        <div className="christmas-snow snow-back" aria-hidden="true" />
-        <div className="christmas-snow snow-front" aria-hidden="true" />
-        <div className="christmas-starfield" aria-hidden="true">✦　✧　❄　✦　❄　✧　✦</div>
-        <div className="christmas-tree-glow tree-left" aria-hidden="true">✧</div>
-        <div className="christmas-tree-glow tree-right" aria-hidden="true">✦</div>
-        <div className="christmas-brand-mark"><img src="/white%20logo.png" alt="Avidezuri" /></div>
-        <div className="hero-copy christmas-copy">
-          <p className="eyebrow">AVIDEZURI · THE CHRISTMAS EDIT</p>
-          <h1><span>Merry</span><em>Christmas.</em></h1>
-          <p className="hero-description">Make the season unforgettable. Share your favourite fragrances with someone special — or keep both for yourself.</p>
-          <div className="christmas-countdown" aria-label={christmasTime.expired ? "Christmas has arrived" : `Countdown to Christmas: ${christmasTime.days} days, ${christmasTime.hours} hours, ${christmasTime.minutes} minutes and ${christmasTime.seconds} seconds`}>
-            <p>{christmasTime.expired ? "CHRISTMAS IS HERE" : "CHRISTMAS COUNTDOWN"}</p>
-            <div className="countdown-units">
-              <div><strong>{String(christmasTime.days).padStart(2, "0")}</strong><span>Days</span></div>
-              <div><strong>{String(christmasTime.hours).padStart(2, "0")}</strong><span>Hours</span></div>
-              <div><strong>{String(christmasTime.minutes).padStart(2, "0")}</strong><span>Minutes</span></div>
-              <div><strong>{String(christmasTime.seconds).padStart(2, "0")}</strong><span>Seconds</span></div>
-            </div>
-          </div>
-          {!christmasTime.expired && <div className="christmas-deals">
-            <div><span>30ML · ANY 2</span><strong>Rs 2,500</strong><small>Budget friendly</small><b>Exclusive pair · Rs 3,000</b></div>
-            <div><span>50ML · ANY 2</span><strong>Rs 3,000</strong><small>Budget friendly</small><b>Exclusive pair · Rs 4,500</b></div>
-          </div>}
-          {christmasTime.expired && <p className="christmas-terms">The Christmas bundle offers have ended. Regular prices now apply.</p>}
-          <div className="hero-actions"><a className="button-light" href="#collection">SHOP CHRISTMAS DEALS</a><a className="button-outline" href="https://wa.me/923181230098" target="_blank" rel="noreferrer">MESSAGE US ↗</a></div>
-          <p className="christmas-terms">Christmas offers · Limited time · While stocks last</p>
+      <section className="reference-hero" id="top" aria-label="Avidezuri fragrance collection">
+        <img className="reference-hero-image" src="/images/hero-banner.jpg" alt="Avidezuri fragrance campaign" fetchPriority="high" />
+        <div className="reference-hero-shade" />
+        <div className="reference-hero-copy">
+          <p className="reference-kicker">AVIDEZURI · CUSTOMIZED PERFUME</p>
+          <h1>Find the scent<br/><em>that stays.</em></h1>
+          <p>Discover a considered collection of fragrances, crafted to become part of your signature.</p>
+          <div className="reference-hero-actions"><a href="#collection" className="reference-primary-cta">SHOP ALL PERFUMES <span>→</span></a><a href="#arrivals" className="reference-secondary-cta">DISCOVER NEW ARRIVALS</a></div>
+          {!christmasTime.expired && <div className="reference-campaign-note"><span>THE CHRISTMAS EDIT</span><b>Pairing offers automatically applied at checkout</b><small>30ml & 50ml · While stocks last</small></div>}
         </div>
-        <div className="hero-seal christmas-seal" aria-hidden="true"><span>SPREAD THE</span><b>✦</b><span>FRAGRANCE</span></div>
-        <div className="hero-bottom-note"><span>AVIDEZURI · CHRISTMAS 2026</span><span>GIFT A LITTLE LUXURY</span></div>
+        <div className="reference-hero-index"><span>01</span><i/> AVIDEZURI COLLECTION</div>
       </section>
 
-      <div className="marquee" aria-hidden="true"><div>{[...products, ...products].map((product, i) => <span key={i}>{product.name}<b>✦</b></span>)}</div></div>
-
-      <section className="arrivals-section" id="arrivals">
-        <div className="section-heading"><div><p className="eyebrow">FRESH FROM THE ATELIER</p><h2>New <em>arrivals.</em></h2></div><a href="#collection" onClick={() => setCategory("all")}>VIEW ALL FRAGRANCES ↗</a></div>
-        <div className="arrivals-track">{arrivals.map((product, index) => productCard(product, index, true))}</div>
+      <section className="reference-benefits" aria-label="Shopping benefits">
+        <div><b>01</b><span>CURATED FRAGRANCES</span></div><div><b>02</b><span>THREE SIZES · 30 / 50 / 100 ML</span></div><div><b>03</b><span>SECURE ORDER PLACEMENT</span></div><div><b>04</b><span>CASH ON DELIVERY</span></div>
       </section>
 
-      <section className="collection-section" id="collection">
-        <div className="section-heading collection-heading"><div><p className="eyebrow">THE AVIDEZURI EDIT</p><h2>The <em>collection.</em></h2><p className="section-intro">A considered collection for every mood, moment and memory.</p></div>
-          <label className="search-field"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search fragrances" aria-label="Search fragrances" /></label>
+      <section className="reference-categories">
+        <div className="reference-section-title"><p>EXPLORE AVIDEZURI</p><h2>Find your <em>fragrance.</em></h2><span>Two collections. A signature for every moment.</span></div>
+        <div className="reference-category-grid">
+          <button type="button" className="reference-category-tile category-exclusive" onClick={() => {setCategory("exclusive");document.getElementById("collection")?.scrollIntoView({behavior:"smooth"});}}>
+            <img src="/images/de-marj.webp" alt="Exclusive fragrance collection" loading="lazy"/><span className="reference-category-overlay"/><span className="reference-category-copy"><small>THE REFINED EDIT</small><strong>Exclusive<br/>Collection</strong><i>EXPLORE COLLECTION →</i></span>
+          </button>
+          <button type="button" className="reference-category-tile category-everyday" onClick={() => {setCategory("budget");document.getElementById("collection")?.scrollIntoView({behavior:"smooth"});}}>
+            <img src="/images/de-wanted.webp" alt="Everyday fragrance collection" loading="lazy"/><span className="reference-category-overlay"/><span className="reference-category-copy"><small>MADE FOR EVERY DAY</small><strong>Everyday<br/>Collection</strong><i>EXPLORE COLLECTION →</i></span>
+          </button>
         </div>
-        <div className="collection-tools"><div className="filter-pills" aria-label="Filter fragrances">
-          {(["all", "exclusive", "budget"] as const).map((value) => <button key={value} type="button" className={category === value ? "active" : ""} onClick={() => setCategory(value)}>{value === "all" ? "All fragrances" : value === "exclusive" ? "Exclusive" : "Everyday"}</button>)}
-        </div><span>{visibleProducts.length.toString().padStart(2, "0")} FRAGRANCES</span></div>
-        {visibleProducts.length ? <div className="fragrance-grid">{visibleProducts.map((product, index) => productCard(product, index))}</div> : <p className="no-results">No fragrance matches that search. Try another name.</p>}
       </section>
 
-      <section className="promise-section">
-        <p className="eyebrow">THE AVIDEZURI PROMISE</p>
-        <h2>Not simply worn.<br /><em>Remembered.</em></h2>
-        <p>Explore a fragrance wardrobe made for your moments, your rituals and your unmistakable presence.</p>
-        <a href="#collection">FIND YOUR SIGNATURE ↗</a>
+      <section className="arrivals-section reference-bestsellers" id="arrivals">
+        <div className="reference-section-heading"><div><p>OUR MOST COVETED FRAGRANCES</p><h2>The curated <em>bestsellers.</em></h2></div><a href="#collection" onClick={() => setCategory("all")}>VIEW ALL PERFUMES →</a></div>
+        <div className="reference-quick-tabs" aria-label="Bestseller categories">
+          <button type="button" className={category==="all"?"active":""} onClick={()=>setCategory("all")}>ALL</button><button type="button" className={category==="budget"?"active":""} onClick={()=>setCategory("budget")}>EVERYDAY</button><button type="button" className={category==="exclusive"?"active":""} onClick={()=>setCategory("exclusive")}>EXCLUSIVE</button>
+        </div>
+        <div className="arrivals-track">{[...arrivals,...products.filter(p=>!p.isNew).slice(0,3)].slice(0,8).map((product,index)=>productCard(product,index,true))}</div>
       </section>
 
+      <section className="collection-section reference-full-catalogue" id="collection">
+        <div className="reference-section-heading"><div><p>THE AVIDEZURI FRAGRANCE HOUSE</p><h2>Explore all <em>perfumes.</em></h2><span>Choose your collection, select your size and make it yours.</span></div>
+          <label className="search-field"><span>⌕</span><input id="fragrance-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search fragrances" aria-label="Search fragrances"/></label>
+        </div>
+        <div className="reference-catalogue-toolbar"><div className="reference-quick-tabs" aria-label="Filter fragrances">
+          {(["all","budget","exclusive"] as const).map(value=><button key={value} type="button" className={category===value?"active":""} onClick={()=>setCategory(value)}>{value==="all"?"ALL PERFUMES":value==="budget"?"EVERYDAY":"EXCLUSIVE"}</button>)}
+        </div><span>{visibleProducts.length} FRAGRANCES</span></div>
+        {visibleProducts.length?<div className="fragrance-grid">{visibleProducts.map((product,index)=>productCard(product,index))}</div>:<p className="no-results">No fragrance matches that search. Try another name.</p>}
+      </section>
+
+      <section className="reference-story">
+        <div><p>THE AVIDEZURI EXPERIENCE</p><h2>A fragrance is<br/>a memory <em>in the making.</em></h2></div>
+        <div><p>Discover a scent that reflects your style. Select from 30ml, 50ml or 100ml, place your order online and pay conveniently on delivery.</p><a href="#collection">FIND YOUR SIGNATURE →</a></div>
+      </section>
       <section className="story-section" id="how-to-order">
-        <div className="story-label">01 — THE EXPERIENCE</div>
-        <div className="story-content"><p className="eyebrow">A MORE PERSONAL KIND OF LUXURY</p><h2>Fragrance is more than a finishing touch.<br /><em>It becomes part of your story.</em></h2><p>Choose the scent that feels unmistakably yours. Select your preferred size, place your order and enjoy the ease of cash on delivery across Karachi.</p>
-          <div className="order-steps"><div><b>01</b><strong>Choose your scent</strong><span>Explore 25 fragrances and three sizes.</span></div><div><b>02</b><strong>Place your order</strong><span>Share your delivery details securely.</span></div><div><b>03</b><strong>Pay on delivery</strong><span>Cash on delivery across Karachi.</span></div></div>
-        </div><div className="story-monogram">A<span>.</span></div>
+        <div className="story-label">THE EXPERIENCE</div><div className="story-content"><p className="eyebrow">SIMPLE. PERSONAL. YOURS.</p><h2>Your fragrance journey,<br/><em>made effortless.</em></h2><p>Choose your scent, select your preferred size, share your delivery details and enjoy cash on delivery across Karachi.</p><div className="order-steps"><div><b>01</b><strong>Choose your scent</strong><span>Explore the full collection.</span></div><div><b>02</b><strong>Place your order</strong><span>Share your delivery details securely.</span></div><div><b>03</b><strong>Pay on delivery</strong><span>Cash on delivery across Karachi.</span></div></div></div><div className="story-monogram">A<span>.</span></div>
       </section>
-
-      <footer className="plum-footer">
-        <a className="footer-mark" href="#top"><img src="/white%20logo.png" alt="Avi De Zuri" /></a>
-        <p>THE ART OF FRAGRANCE</p><a href="https://wa.me/923181230098" target="_blank" rel="noreferrer">WHATSAPP · 0318 1230098</a><span>© {new Date().getFullYear()} AVIDEZURI</span>
-      </footer>
+      <footer className="plum-footer reference-footer"><a className="footer-mark" href="#top"><img src="/black%20logo.png" alt="Avidezuri"/></a><p>AVIDEZURI · CUSTOMIZED PERFUME</p><a href="https://wa.me/923181230098" target="_blank" rel="noreferrer">WHATSAPP · 0318 1230098</a><span>© {new Date().getFullYear()} AVIDEZURI</span></footer>
 
       {cartOpen && <div className="drawer-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setCartOpen(false); }}>
         <aside className="order-drawer" role="dialog" aria-modal="true" aria-label="Your order">
