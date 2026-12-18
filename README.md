@@ -1,89 +1,45 @@
-# Avidezuri Storefront
+# Avidezuri website
 
-A responsive static perfume storefront for Avidezuri. The site uses plain HTML, CSS and JavaScript; no framework or build step is required.
+The customer storefront is maintained in `next-app/` (Next.js 16, React 19 and TypeScript).
 
-## Project structure
+## Current application layout
 
-```text
-avidezuri-storefront/
-├── public/
-│   ├── index.html
-│   ├── images/hero-banner.jpg
-│   ├── assets/logo.png
-│   ├── css/styles.css
-│   └── js/app.js
-├── package.json
-├── wrangler.jsonc
-├── .gitignore
-└── README.md
-```
+- `next-app/` — Next.js storefront, product assets, order submission and order tracking.
+- `public/admin/` — existing secure admin interface (static HTML/CSS/JS). It is intentionally retained while the admin migration into Next.js is pending.
+- `src/index.js` — existing Cloudflare Worker API, including admin authentication, permissions and order-management endpoints. Keep this backend until the replacement admin and API migration is complete.
+- `migrations/` — D1 schema and migration history. Do not delete or rewrite these as part of frontend cleanup.
+- `next-app/public/images/` — canonical Next.js product image assets.
 
-**Important:** Put these files and folders directly in the GitHub repository root. After opening the repository on GitHub, you should see `wrangler.jsonc`, `package.json`, `README.md`, and `public/` at the first level. Do not leave them inside an extra `avidezuri-cloudflare/` folder unless you set that folder as the Cloudflare Workers Build root directory.
+## Legacy storefront cleanup
 
-## Deploy using Cloudflare Workers Builds (recommended for this configuration)
+The former root-level static storefront has been removed from `public/`. Its duplicated product images, static HTML, CSS and browser scripts were already present in `next-app/` or are no longer needed by the Next.js storefront.
 
-1. In GitHub, create or open the repository and upload the contents of this project folder so that `wrangler.jsonc`, `package.json`, and `public/` are at the repository root.
-2. In Cloudflare, open **Workers & Pages** and select your Worker named `avidezuri`.
-3. Open **Settings → Builds** and connect the GitHub repository.
-4. Use these build settings:
-   - **Production branch:** `main` (or the branch you use)
-   - **Root directory:** leave blank / repository root when the project files are at the repository root
-   - **Build command:** leave blank (this is a static HTML/CSS/JS website)
-   - **Deploy command:** `npx wrangler deploy`
-   - **Preview command:** leave the default unless you have a separate preview workflow
-5. Save the settings and trigger a new build. Wrangler reads `wrangler.jsonc` and publishes the `public/` folder as static assets.
-6. Test the generated `*.workers.dev` URL before connecting your custom domain.
+The following are deliberately preserved:
+- `public/admin/` and its admin modules.
+- `public/_headers`.
+- The root Worker, Wrangler configuration, API code, database migrations and tests.
+- The Next.js application, its product data and its images.
 
-### If your files are already nested in a subfolder
+## Local development
 
-If the GitHub repository shows only a folder named `avidezuri-cloudflare` at the top level, set **Root directory** under **Workers → Settings → Builds** to:
-
-```text
-avidezuri-cloudflare
-```
-
-Then save and retry the build. Alternatively, move the contents of that folder to the repository root and leave Root directory blank.
-
-## Alternative: Cloudflare Pages (do not mix Pages and Workers settings)
-
-This is also a static site and can be hosted on Cloudflare Pages instead of Workers. Create a **Pages** project using Git integration and set:
-
-- **Framework preset:** None
-- **Build command:** leave blank
-- **Build output directory:** `public`
-- **Root directory:** `/` when `public/` is at the repository root; otherwise set it to the folder containing `public/`
-
-For a Pages project, do **not** set the deploy command to `npx wrangler deploy`. That command is for the Workers deployment workflow described above.
-
-## Run locally
+From `next-app/`:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open the local URL Wrangler prints.
+Type-check and build:
 
-## Store settings
+```bash
+npm run typecheck
+npm run build
+```
 
-Product names, category membership, bottle sizes, prices and WhatsApp ordering are configured in `public/js/app.js`.
+## Deployment and data safety
 
-- Categories: All Products, Exclusive and Budget Friendly
-- Exclusive: 30 ml Rs. 1,750; 50 ml Rs. 2,250; 100 ml Rs. 3,200
-- Budget Friendly: 30 ml Rs. 1,450; 50 ml Rs. 1,750; 100 ml Rs. 2,250
-- 30 ml is selected by default
-- Customer service WhatsApp: 0318-1230098
-- Instagram and Facebook links are included in the footer
+The Next.js deployment workflows are manual. Review the selected Wrangler configuration and its D1 binding before running a deployment. The production Next.js workflow is checkout-gated and must not be used as part of this cleanup PR.
 
-Hero banner: the top banner is `public/images/hero-banner.jpg` (1600×595). To change it, replace that file and keep the same name.
+The existing root Worker is still used for the retained admin and order APIs. Do not remove its D1 binding, secrets, migrations, or deployment workflow until a separately tested replacement is live.
 
-Delivery charges: Karachi only, Rs 200 to Rs 400 by area. Edit the `zones` list at the top of `public/js/app.js` to move areas between fees or add areas. The same list fills the area dropdown in the order form. The fee for each area is not listed on the page; it appears in the order summary once the customer picks their area, and it is added to the total and the WhatsApp message.
-
-Product photos can be added under `public/images/` using the matching product slug as the filename. If no matching photo exists, the illustrated bottle remains visible.
-
-## Before publishing
-
-- Test category filters, size selection, quantity controls and the WhatsApp order flow.
-- Confirm all product data, prices, customer-service details and social links.
-- Test on desktop and mobile.
-- Keep a backup of the current live site and DNS configuration before connecting `avidezuri.com`.
+Never delete the production `avidezuri-orders` database or genuine customer orders during repository cleanup. Preview data and production data must remain isolated.
