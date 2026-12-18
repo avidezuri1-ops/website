@@ -205,8 +205,10 @@ async function createOrder(request, env) {
   const area = safeText(body.area, 100);
   const address = safeText(body.address, 500);
   const notes = safeText(body.notes, 500);
+  const promoCode = safeText(body.promo_code, 40).toUpperCase();
   if (!customerName || !phone || phone.replace(/\D/g, "").length < 7 || !area || !address) return fail("Please provide a name, valid phone, delivery area and address.");
   if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 30) return fail("Order must contain between 1 and 30 item lines.");
+  if (promoCode && !/^[A-Z0-9_-]{3,40}$/.test(promoCode)) return fail("Enter a valid promo code.");
   const normalized = [];
   for (const item of body.items) {
     const slug = safeText(item.slug, 100);
@@ -219,11 +221,11 @@ async function createOrder(request, env) {
     if (!row || row.active !== 1) return fail("A selected perfume is unavailable. Please refresh the catalogue.", 409);
     normalized.push({ product_id: row.id, product_name: row.name, category: row.category, size_ml: size, unit_price_pkr: Number(row.price_pkr), quantity, line_total_pkr: Number(row.price_pkr) * quantity });
   }
-  // Apply Christmas bundle pricing on the server using authoritative D1 categories and prices.
-  // Offers expire at midnight Pakistan time on 25 December 2026.
+
+  // Calculate the existing Christmas offer from authoritative catalogue prices.
   const regularSubtotal = normalized.reduce((sum, item) => sum + item.line_total_pkr, 0);
   const christmasEnd = new Date("2026-12-25T00:00:00+05:00").getTime();
-  let discountPkr = 0;
+  let christmasSavings = 0;
   if (Date.now() < christmasEnd) {
     const groups = new Map();
     for (const item of normalized) {
@@ -231,9 +233,7 @@ async function createOrder(request, env) {
           (item.category !== "budget" && item.category !== "exclusive")) continue;
       const key = item.category + "-" + item.size_ml;
       const group = groups.get(key) || {
-        category: item.category,
-        size_ml: item.size_ml,
-        count: 0,
+        category: item.category, size_ml: item.size_ml, count: 0,
         regular_unit_pkr: item.unit_price_pkr,
         deal_pair_pkr: item.size_ml === 30
           ? (item.category === "budget" ? 2500 : 3000)
@@ -242,40 +242,98 @@ async function createOrder(request, env) {
       group.count += item.quantity;
       groups.set(key, group);
     }
-    const discountedRows = [];
     for (const group of groups.values()) {
       const pairs = Math.floor(group.count / 2);
-      if (!pairs) continue;
-      discountPkr += pairs * (group.regular_unit_pkr * 2 - group.deal_pair_pkr);
-      let discountedUnitsRemaining = pairs * 2;
+      if (pairs) christmasSavings += pairs * (group.regular_unit_pkr * 2 - group.deal_pair_pkr);
+    }
+  }
+
+  // A promo code never stacks with Christmas pricing. Only the larger saving wins.
+  let promo = null;
+  let promoSavings = 0;
+  if (promoCode) {
+    promo = await env.DB.prepare(
+      "SELECT id,name,code,discount_type,configuration_json,starts_at,ends_at,minimum_subtotal_pkr,usage_limit,usage_count,is_active FROM discounts WHERE code=? COLLATE NOCASE LIMIT 1"
+    ).bind(promoCode).first();
+    if (!promo || Number(promo.is_active) !== 1) return fail("This promo code is not available.", 422);
+    const now = Date.now();
+    const startsAt = promo.starts_at ? new Date(promo.starts_at).getTime() : null;
+    const endsAt = promo.ends_at ? new Date(promo.ends_at).getTime() : null;
+    if ((startsAt !== null && (!Number.isFinite(startsAt) || now < startsAt)) ||
+        (endsAt !== null && (!Number.isFinite(endsAt) || now >= endsAt))) return fail("This promo code is not currently valid.", 422);
+    if (promo.usage_limit !== null && promo.usage_limit !== undefined && Number(promo.usage_count) >= Number(promo.usage_limit)) return fail("This promo code has reached its usage limit.", 422);
+    if (regularSubtotal < Number(promo.minimum_subtotal_pkr || 0)) return fail("Your order does not meet this promo code's minimum spend.", 422);
+    let configuration;
+    try { configuration = JSON.parse(promo.configuration_json || "{}"); } catch { return fail("This promo code is not configured correctly.", 422); }
+    if (promo.discount_type === "percentage") {
+      const percentage = Number(configuration.value);
+      if (!Number.isFinite(percentage) || percentage <= 0 || percentage > 100) return fail("This promo code is not configured correctly.", 422);
+      promoSavings = Math.min(regularSubtotal, Math.floor(regularSubtotal * percentage / 100));
+    } else if (promo.discount_type === "fixed_amount") {
+      const amount = Number(configuration.amount_pkr);
+      if (!Number.isSafeInteger(amount) || amount < 1) return fail("This promo code is not configured correctly.", 422);
+      promoSavings = Math.min(regularSubtotal, amount);
+    } else {
+      return fail("This promo code uses a bundle rule that is not supported at checkout yet. Please contact Avidezuri.", 422);
+    }
+    if (promoSavings < 1) return fail("This promo code does not reduce this order.", 422);
+  }
+
+  const promoWins = Boolean(promo && promoSavings > christmasSavings);
+  const appliedDiscountPkr = promoWins ? promoSavings : christmasSavings;
+  const appliedDiscountLabel = promoWins ? promo.name : (christmasSavings > 0 ? "Christmas bundle offer" : "");
+  if (promoWins) {
+    // Allocate the order-level promotion across rows so persisted item totals still add up exactly.
+    let remaining = promoSavings;
+    const allocations = normalized.map((item, index) => {
+      const exact = promoSavings * item.line_total_pkr / regularSubtotal;
+      const base = Math.floor(exact);
+      return { index, amount: base, remainder: exact - base };
+    });
+    let allocated = allocations.reduce((sum, item) => sum + item.amount, 0);
+    allocations.sort((a, b) => b.remainder - a.remainder || a.index - b.index);
+    for (let i = 0; allocated < remaining; i++, allocated++) allocations[i % allocations.length].amount++;
+    for (const allocation of allocations) {
+      normalized[allocation.index].line_total_pkr -= allocation.amount;
+    }
+  } else if (christmasSavings > 0) {
+    // Keep the existing Christmas per-unit bundle prices and split eligible pairs consistently.
+    const groups = new Map();
+    for (const item of normalized) {
+      if ((item.size_ml !== 30 && item.size_ml !== 50) ||
+          (item.category !== "budget" && item.category !== "exclusive")) continue;
+      const key = item.category + "-" + item.size_ml;
+      const group = groups.get(key) || { category: item.category, size_ml: item.size_ml, count: 0, deal_pair_pkr: item.size_ml === 30 ? (item.category === "budget" ? 2500 : 3000) : (item.category === "budget" ? 3000 : 4500) };
+      group.count += item.quantity;
+      groups.set(key, group);
+    }
+    const discountedRows = [];
+    for (const group of groups.values()) {
+      let unitsRemaining = Math.floor(group.count / 2) * 2;
       const discountedUnitPrice = group.deal_pair_pkr / 2;
       for (const item of normalized) {
-        if (item.category !== group.category || item.size_ml !== group.size_ml || discountedUnitsRemaining <= 0) continue;
-        const discountedUnits = Math.min(item.quantity, discountedUnitsRemaining);
+        if (item.category !== group.category || item.size_ml !== group.size_ml || unitsRemaining <= 0) continue;
+        const discountedUnits = Math.min(item.quantity, unitsRemaining);
         const regularUnits = item.quantity - discountedUnits;
         if (discountedUnits === item.quantity) {
           item.unit_price_pkr = discountedUnitPrice;
           item.line_total_pkr = discountedUnits * discountedUnitPrice;
         } else if (discountedUnits > 0) {
-          discountedRows.push({
-            ...item,
-            unit_price_pkr: discountedUnitPrice,
-            quantity: discountedUnits,
-            line_total_pkr: discountedUnits * discountedUnitPrice
-          });
+          discountedRows.push({ ...item, unit_price_pkr: discountedUnitPrice, quantity: discountedUnits, line_total_pkr: discountedUnits * discountedUnitPrice });
           item.quantity = regularUnits;
           item.line_total_pkr = regularUnits * item.unit_price_pkr;
         }
-        discountedUnitsRemaining -= discountedUnits;
+        unitsRemaining -= discountedUnits;
       }
     }
     normalized.push(...discountedRows);
   }
+
   const subtotal = normalized.reduce((sum, item) => sum + item.line_total_pkr, 0);
   const zone = await env.DB.prepare("SELECT fee_pkr FROM delivery_zones WHERE city=? AND area=? AND active=1").bind(city, area).first();
   if (!zone) return fail("The selected delivery area is unavailable. Please contact Avidezuri.", 422);
   const total = subtotal + zone.fee_pkr;
-  if (!Number.isSafeInteger(total) || total > 10000000) return fail("Order total is outside the allowed range.");
+  if (!Number.isSafeInteger(total) || total < 0 || total > 10000000) return fail("Order total is outside the allowed range.");
   let number;
   try { number = await orderNumber(env); } catch (error) {
     console.error("Order number sequence unavailable.");
@@ -286,26 +344,46 @@ async function createOrder(request, env) {
     inserted = await env.DB.prepare(
       "INSERT INTO orders (order_number,customer_name,phone,city,area,address,notes,subtotal_pkr,delivery_fee_pkr,total_pkr,payment_method,status) VALUES (?,?,?,?,?,?,?,?,?,?, 'COD','Pending') RETURNING id, order_number, total_pkr, created_at"
     ).bind(number, customerName, phone, city, area, address, notes || null, subtotal, zone.fee_pkr, total).first();
-    const statements = normalized.map(item => env.DB.prepare(
+    const statements = [];
+    if (promoWins) {
+      statements.push(env.DB.prepare(
+        "UPDATE discounts SET usage_count=usage_count+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND is_active=1 AND (usage_limit IS NULL OR usage_count<usage_limit)"
+      ).bind(promo.id));
+      statements.push(env.DB.prepare(
+        "INSERT INTO discount_redemptions (discount_id,order_id,customer_id,amount_pkr) SELECT ?,?,NULL,? WHERE changes()=1"
+      ).bind(promo.id, inserted.id, promoSavings));
+    }
+    for (const item of normalized) statements.push(env.DB.prepare(
       "INSERT INTO order_items (order_id,product_id,product_name,size_ml,unit_price_pkr,quantity,line_total_pkr) VALUES (?,?,?,?,?,?,?)"
     ).bind(inserted.id, item.product_id, item.product_name, item.size_ml, item.unit_price_pkr, item.quantity, item.line_total_pkr));
     statements.push(env.DB.prepare("INSERT INTO order_status_history (order_id,old_status,new_status,changed_by) VALUES (?,NULL,'Pending','checkout')").bind(inserted.id));
-    await env.DB.batch(statements);
-    return json({ ok: true, order: { order_number: inserted.order_number, regular_subtotal_pkr: regularSubtotal, discount_pkr: discountPkr, subtotal_pkr: subtotal, delivery_fee_pkr: zone.fee_pkr, total_pkr: total, christmas_offer_applied: discountPkr > 0, payment_method: "COD", created_at: inserted.created_at }, items: normalized });
+    const results = await env.DB.batch(statements);
+    if (promoWins && Number(results?.[0]?.meta?.changes ?? 0) !== 1) {
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM order_items WHERE order_id=?").bind(inserted.id),
+        env.DB.prepare("DELETE FROM order_status_history WHERE order_id=?").bind(inserted.id),
+        env.DB.prepare("DELETE FROM orders WHERE id=?").bind(inserted.id)
+      ]);
+      return fail("This promo code was just used up. Please place your order again without it.", 409);
+    }
+    return json({ ok: true, order: {
+      order_number: inserted.order_number, regular_subtotal_pkr: regularSubtotal,
+      christmas_savings_pkr: christmasSavings, promo_savings_pkr: promoWins ? promoSavings : 0,
+      discount_pkr: appliedDiscountPkr, discount_label: appliedDiscountLabel,
+      promo_code: promoWins ? promo.code : null, promo_applied: promoWins,
+      promo_not_applied_reason: promo && !promoWins ? "The Christmas offer gives you a larger or equal saving. Discounts cannot be combined." : null,
+      subtotal_pkr: subtotal, delivery_fee_pkr: zone.fee_pkr, total_pkr: total,
+      christmas_offer_applied: !promoWins && christmasSavings > 0,
+      payment_method: "COD", created_at: inserted.created_at
+    }, items: normalized });
   } catch (error) {
-    // If line-item/history insertion fails after the order row is created,
-    // remove the incomplete order so the customer is not left with a partial record.
     if (inserted?.id) {
-      try {
-        await env.DB.prepare("DELETE FROM orders WHERE id=?").bind(inserted.id).run();
-      } catch (cleanupError) {
-        console.error("Order cleanup failed for order id:", inserted.id);
-      }
+      try { await env.DB.prepare("DELETE FROM orders WHERE id=?").bind(inserted.id).run(); }
+      catch (cleanupError) { console.error("Order cleanup failed for order id:", inserted.id); }
     }
     return fail("Could not save your order. Please try again or contact Avidezuri.", 500);
   }
 }
-
 async function writeAudit(env,actor,target,action,details={}) {
   await env.DB.prepare("INSERT INTO admin_audit_log (actor_admin_id,target_admin_id,action,details_json) VALUES (?,?,?,?)")
     .bind(actor.id,target||null,action,JSON.stringify(details)).run();

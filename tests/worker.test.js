@@ -115,3 +115,70 @@ test("public order tracking reveals status only and rejects malformed order numb
   assert.equal(payload.order.phone, undefined);
   assert.deepEqual(payload.history.map(entry => entry.status), ["Pending"]);
 });
+
+
+function promoDbMock({quantity=1,price=1450,promoAmount=500,category="budget"}={}) {
+  const calls=[];
+  return {
+    calls,
+    prepare(sql) {
+      let args=[];
+      return {
+        sql,
+        bind(...values){args=values;return this;},
+        async first(){
+          calls.push({sql,args});
+          if(sql.includes("UPDATE order_number_sequence"))return {sequence:1};
+          if(sql.includes("FROM products"))return {id:1,name:"DE FLORA",category,active:1,price_pkr:price};
+          if(sql.includes("FROM discounts"))return {id:7,name:"Launch saving",code:"SAVE500",discount_type:"fixed_amount",configuration_json:JSON.stringify({amount_pkr:promoAmount}),starts_at:null,ends_at:null,minimum_subtotal_pkr:0,usage_limit:10,usage_count:0,is_active:1};
+          if(sql.includes("FROM delivery_zones"))return {fee_pkr:200};
+          if(sql.includes("INSERT INTO orders"))return {id:17,order_number:"ADZ001",total_pkr:0,created_at:"2026-12-14"};
+          return null;
+        },
+        async all(){return {results:[]};},
+        async run(){calls.push({run:sql,args});return {success:true,meta:{changes:1}};}
+      };
+    },
+    async batch(statements){
+      calls.push({batch:statements.length});
+      calls.push(...statements.map(statement=>({sql:statement.sql})));
+      return statements.map((_,index)=>({meta:{changes:1}}));
+    }
+  };
+}
+
+test("checkout applies a winning fixed promo and records exactly one redemption",async()=>{
+  const db=promoDbMock({quantity:1,promoAmount:500});
+  const response=await worker.fetch(req("/api/orders",{method:"POST",origin,body:{
+    customer_name:"Promo test",phone:"03001234567",area:"Saddar",address:"Test address",
+    promo_code:"save500",items:[{slug:"de-flora",size_ml:30,quantity:1}]
+  }}),{DB:db});
+  assert.equal(response.status,200);
+  const payload=await response.json();
+  assert.equal(payload.order.regular_subtotal_pkr,1450);
+  assert.equal(payload.order.discount_pkr,500);
+  assert.equal(payload.order.subtotal_pkr,950);
+  assert.equal(payload.order.total_pkr,1150);
+  assert.equal(payload.order.promo_applied,true);
+  assert.ok(db.calls.some(call=>call.batch===4));
+  assert.ok(db.calls.some(call=>call.sql?.includes("UPDATE discounts SET usage_count=usage_count+1")));
+  assert.ok(db.calls.some(call=>call.sql?.includes("INSERT INTO discount_redemptions")));
+});
+
+test("checkout chooses larger Christmas bundle saving instead of stacking a smaller promo",async()=>{
+  const db=promoDbMock({quantity:2,promoAmount:300});
+  const response=await worker.fetch(req("/api/orders",{method:"POST",origin,body:{
+    customer_name:"Bundle test",phone:"03001234567",area:"Saddar",address:"Test address",
+    promo_code:"SAVE500",items:[{slug:"de-flora",size_ml:30,quantity:2}]
+  }}),{DB:db});
+  assert.equal(response.status,200);
+  const payload=await response.json();
+  assert.equal(payload.order.regular_subtotal_pkr,2900);
+  assert.equal(payload.order.christmas_savings_pkr,400);
+  assert.equal(payload.order.promo_savings_pkr,0);
+  assert.equal(payload.order.discount_pkr,400);
+  assert.equal(payload.order.subtotal_pkr,2500);
+  assert.equal(payload.order.promo_applied,false);
+  assert.match(payload.order.promo_not_applied_reason,/cannot be combined/);
+  assert.ok(!db.calls.some(call=>call.sql?.includes("UPDATE discounts SET usage_count=usage_count+1")));
+});
