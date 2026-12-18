@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/ahmed-inspired-premium-ux
+      - feature/real-luxury-ux-rebuild
 
 permissions:
   contents: read
